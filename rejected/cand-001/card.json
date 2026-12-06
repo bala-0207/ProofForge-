@@ -1,0 +1,18 @@
+{
+  "behaviour_type": "parse_validate",
+  "category": "C1",
+  "difficulty": "L1",
+  "difficulty_explanation": "Single new ParamType subclass in types.py with convert() and shell_complete() methods. Follows existing patterns like Choice and DateTime.",
+  "id": "cand-001",
+  "kind": "feature",
+  "new_public_names": [
+    "RegexParamType",
+    "REGEX"
+  ],
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "title": "RegexParamType for pattern validation",
+  "user_story": "As a CLI author, I want to validate string parameters against a regular expression pattern so that users get immediate feedback on format errors like email addresses, IDs, or custom formats.",
+  "why_realistic": "Regex validation is a common request for CLI tools (emails, UUIDs, custom IDs). Click already has Choice for fixed sets; regex is the natural extension for pattern-based validation."
+}

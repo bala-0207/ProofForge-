@@ -1,0 +1,18 @@
+{
+  "behaviour_type": "parse_validate",
+  "category": "C1",
+  "difficulty": "L1",
+  "difficulty_explanation": "New ParamType subclass that uses json.loads() in convert(). Handles both inline JSON and @file references. Minimal integration with existing File type.",
+  "id": "cand-002",
+  "kind": "feature",
+  "new_public_names": [
+    "JSONParamType",
+    "JSON"
+  ],
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "title": "JSONParamType for structured input",
+  "user_story": "As a CLI author, I want to accept JSON values directly on the command line or from files so that users can pass complex nested data without multiple options.",
+  "why_realistic": "Many modern CLIs (awscli, kubectl, terraform) accept JSON for complex parameters. Click's File type handles @file but doesn't parse JSON; this fills that gap."
+}

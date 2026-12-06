@@ -1,0 +1,18 @@
+{
+  "behaviour_type": "parse_validate",
+  "category": "C1",
+  "difficulty": "L1",
+  "difficulty_explanation": "New ParamType using urllib.parse for validation. Optional schemes parameter. Straightforward convert() implementation.",
+  "id": "cand-003",
+  "kind": "feature",
+  "new_public_names": [
+    "URLParamType",
+    "URL"
+  ],
+  "target_files": [
+    "src/click/types.py"
+  ],
+  "title": "URLParamType with scheme validation",
+  "user_story": "As a CLI author, I want to validate URL parameters and optionally restrict allowed schemes (http, https, ftp) so that users catch typos early.",
+  "why_realistic": "URL validation is common in web-facing CLIs. urllib.parse is stdlib. Natural companion to File and Path types."
+}

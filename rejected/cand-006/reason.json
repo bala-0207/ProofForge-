@@ -1,0 +1,6 @@
+{
+  "candidate": "cand-006",
+  "category": "C2",
+  "reason": "build failed: exception: BadRequestError('Error code: 400')",
+  "title": "At-least-one-of option groups"
+}

@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "interaction",
+  "category": "C4",
+  "difficulty": "L2",
+  "difficulty_explanation": "Extends CompletionItem with optional fields. ShellComplete.format_completion() and subclasses render categories. Zsh/fish support natively.",
+  "id": "cand-012",
+  "kind": "feature",
+  "new_public_names": [
+    "CompletionItem.category",
+    "CompletionItem.description",
+    "ShellComplete.format_categorized"
+  ],
+  "target_files": [
+    "src/click/shell_completion.py"
+  ],
+  "title": "Completion item categories and descriptions",
+  "user_story": "As a CLI author, I want to group completions by category (e.g., 'Built-in commands', 'Plugins', 'Aliases') with descriptions so that users can discover functionality.",
+  "why_realistic": "Modern shells (zsh, fish) support categorized completions with descriptions. Click's CompletionItem only has value, type, help."
+}

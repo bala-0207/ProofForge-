@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskForge proof report: click 8.5.1</title>
+<style>
+  :root {
+    --paper: #E9EDF1;
+    --sheet: #F6F8FA;
+    --ink: #18212C;
+    --ink-soft: #4A5663;
+    --steel: #8995A2;
+    --rule: #C9D1D9;
+    --pass: #1E6F55;
+    --fail: #A8231B;
+    --cobalt: #2944B8;
+    --grot: "Bahnschrift", "DIN Alternate", "DIN 2014", "Roboto Condensed", "Arial Narrow", sans-serif;
+    --serif: "Charter", "Bitstream Charter", "Sitka Text", "Iowan Old Style", Georgia, serif;
+    --code: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 17px/1.6 var(--serif); }
+  a { color: var(--cobalt); }
+  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .page { max-width: 1080px; margin: 0 auto; padding: 56px 28px 96px; }
+  h1, h2, h3, .num, table, .chip, .stamp, .legend, .facts { font-family: var(--grot); font-variant-numeric: tabular-nums; }
+  h1 { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -0.01em;
+       margin: 0 0 18px; max-width: 18ch; font-stretch: condensed; }
+  h2 { font-size: 27px; line-height: 1.2; font-weight: 600; margin: 0 0 6px; }
+  h3 { font-size: 19px; font-weight: 600; margin: 0; }
+  p { max-width: 68ch; margin: 0 0 14px; }
+  .lede { font-size: 19px; color: var(--ink-soft); max-width: 60ch; }
+  code, .id { font-family: var(--code); font-size: 0.84em; }
+  section { margin-top: 72px; }
+  section > .intro { color: var(--ink-soft); margin-bottom: 22px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--ink-soft); }
+  .facts b { color: var(--ink); font-weight: 600; }
+
+  /* The proof sheet: one row of stamps per shipped task. */
+  .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 26px 26px 18px; margin-top: 40px; overflow-x: auto; }
+  .proof { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; }
+  .proof th { font-weight: 500; font-size: 13px; color: var(--ink-soft); text-align: center; padding: 0 0 10px; }
+  .proof th:first-child { text-align: left; }
+  .proof td { padding: 7px 0; border-top: 1px solid var(--rule); text-align: center; }
+  .proof td.task { text-align: left; padding-right: 18px; font-size: 16px; }
+  .proof td.task small { display: block; color: var(--ink-soft); font-size: 13px; }
+  .stamp { --i: 0; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+           font-size: 13px; font-weight: 700; border: 2px solid currentColor; position: relative;
+           animation: press .32s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: calc(var(--i) * 40ms); }
+  .stamp.pass { background: var(--pass); color: var(--sheet); border-color: var(--pass); box-shadow: inset 0 0 0 3px var(--sheet), 0 0 0 0 var(--pass); }
+  .stamp.fail { color: var(--fail); background: transparent; transform: rotate(-9deg); }
+  .stamp.fail::after { content: ""; position: absolute; inset: 17px -3px auto; height: 2px; background: var(--fail); transform: rotate(-38deg); }
+  .stamp.skip { color: var(--steel); border-style: dashed; background: transparent; }
+  .stamp.none { color: var(--rule); border-style: dotted; background: transparent; }
+  @keyframes press { from { opacity: 0; transform: scale(1.5) rotate(-14deg); } }
+  .stamp.fail { animation-name: press-fail; }
+  @keyframes press-fail { from { opacity: 0; transform: scale(1.5) rotate(-24deg); } to { transform: rotate(-9deg); } }
+  @media (prefers-reduced-motion: reduce), print { .stamp { animation: none; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; font-size: 14px; color: var(--ink-soft); align-items: center; }
+  .legend .stamp { width: 22px; height: 22px; font-size: 0; border-width: 2px; animation: none; vertical-align: middle; margin-right: 6px; }
+  .legend .stamp.pass { box-shadow: inset 0 0 0 2px var(--sheet); }
+  .legend .stamp.fail::after { inset: 8px -3px auto; }
+  .empty { border: 2px dashed var(--steel); border-radius: 6px; padding: 22px 24px; color: var(--ink-soft); }
+
+  /* Tables */
+  table.data { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .scroll { overflow-x: auto; }
+  table.data th { text-align: left; font-weight: 500; color: var(--ink-soft); border-bottom: 2px solid var(--ink); padding: 6px 12px 6px 0; white-space: nowrap; }
+  table.data td { border-bottom: 1px solid var(--rule); padding: 9px 12px 9px 0; vertical-align: top; }
+  table.data td.r, table.data th.r { text-align: right; }
+  table.data td code { white-space: nowrap; }
+  .ok { color: var(--pass); font-weight: 600; }
+  .bad { color: var(--fail); font-weight: 600; }
+
+  /* Per-task evidence */
+  details.task { border-top: 1px solid var(--ink); padding: 14px 0; }
+  details.task:last-of-type { border-bottom: 1px solid var(--ink); }
+  details.task summary { cursor: pointer; display: flex; gap: 16px; align-items: baseline; list-style: none; font-family: var(--grot); }
+  details.task summary::-webkit-details-marker { display: none; }
+  details.task summary::before { content: "+"; font-weight: 700; width: 14px; color: var(--cobalt); }
+  details.task[open] summary::before { content: "\2212"; }
+  details.task summary .meta { margin-left: auto; color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
+  .evidence { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; margin: 18px 0 6px 30px; }
+  .evidence h4 { font: 600 15px var(--grot); margin: 0 0 6px; }
+  .evidence ol { margin: 0; padding-left: 0; list-style: none; }
+  .evidence ol li { margin-bottom: 8px; display: grid; grid-template-columns: 34px 1fr; }
+  .evidence ol li b { font-family: var(--grot); color: var(--ink-soft); }
+  .verdict { font-family: var(--grot); font-weight: 600; }
+  .quiet { color: var(--ink-soft); font-size: 15px; }
+  .block { margin-bottom: 18px; }
+
+  /* Variation: each metric is a bar with the threshold drawn as a tick. */
+  .meter { position: relative; height: 10px; background: var(--rule); border-radius: 5px; min-width: 110px; }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--pass); }
+  .meter i.over { background: var(--fail); }
+  .meter u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .meter + span { font-size: 13px; color: var(--ink-soft); }
+
+  /* Rejected gallery */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip { font-size: 14px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .reject { background: var(--sheet); border-left: 4px solid var(--fail); padding: 14px 16px; }
+  .reject h3 { font-size: 16px; margin-bottom: 4px; }
+  .reject p { font-size: 15px; margin: 0; }
+  .reject .trail { font-family: var(--grot); font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+  .reject[hidden] { display: none; }
+
+  /* Funnel */
+  .funnel { display: grid; grid-template-columns: 150px 1fr 48px; gap: 8px 14px; align-items: center; font-family: var(--grot); max-width: 720px; }
+  .funnel.checks { grid-template-columns: 210px 1fr 48px; }
+  .funnel .bar { height: 18px; background: var(--ink); border-radius: 2px; }
+  .funnel .bar.pass { background: var(--pass); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  footer { margin-top: 88px; padding-top: 18px; border-top: 2px solid var(--ink); color: var(--ink-soft); font-size: 15px; }
+  @media (max-width: 760px) {
+    .page { padding: 32px 16px 64px; }
+    .evidence, .two { grid-template-columns: 1fr; margin-left: 0; }
+    details.task summary .meta { display: none; }
+    .funnel { grid-template-columns: 110px 1fr 40px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+<header>
+  
+  <h1>No task has passed every check yet.</h1>
+  
+  <p class="lede">TaskForge turns click 8.5.1 into Harbor feature-development tasks. A task ships only
+    if its hidden tests fail before the feature exists, pass after it, catch injected bugs, stay stable,
+    and describe something click main does not already do.</p>
+  <ul class="facts">
+    <li>Base commit <b><code>cf19179e8e2f</code></b></li>
+    <li>Regression tests kept green <b>2434</b></li>
+    <li>Generator <b>gemini-3.5-flash</b></li>
+    <li>Second implementer <b>nvidia/nemotron-3-ultra-550b-a55b:free</b></li>
+    <li>LLM mode <b>live</b></li>
+  </ul>
+</header>
+
+<div class="sheet" role="region" aria-label="Proof sheet">
+  
+  <div class="empty">The run has 15 candidates and none has been
+    selected. Run <code>taskforge run-all</code>, or see below for why candidates were rejected.</div>
+  
+</div>
+
+<section aria-labelledby="shipped">
+  <h2 id="shipped">What shipped</h2>
+  <p class="intro">Each row is a folder in <code>dataset/</code>. The official Harbor rewards come from
+    <code>harbor run -a nop</code> and <code>harbor run -a oracle</code> on that folder.</p>
+  <p class="empty">Nothing has shipped yet.</p>
+</section>
+
+
+
+
+
+<section aria-labelledby="rejected">
+  <h2 id="rejected">What was rejected and why</h2>
+  <p class="intro">15 candidates did not ship. Filter by the step that stopped them.</p>
+  
+  
+  <div class="chips" role="group" aria-label="Filter rejected candidates">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">All 15</button>
+    <button class="chip" type="button" data-filter="build" aria-pressed="false">build 15</button>
+  </div>
+  <div class="gallery">
+    
+    <article class="reject" data-group="build">
+      <h3>RegexParamType for pattern validation</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-001, C1</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>JSONParamType for structured input</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-002, C1</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>URLParamType with scheme validation</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-003, C1</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Mutually exclusive option groups</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-004, C2</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Required-together option groups</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-005, C2</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>At-least-one-of option groups</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-006, C2</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Custom help section ordering</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-007, C3</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Markdown rendering in help text</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-008, C3</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Compact and verbose help modes</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-009, C3</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Dynamic completion from external command</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-010, C4</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Glob pattern file completion</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-011, C4</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Completion item categories and descriptions</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-012, C4</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Pre-invocation context hooks</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-013, C5</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Post-invocation context hooks</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-014, C5</div>
+    </article>
+    
+    <article class="reject" data-group="build">
+      <h3>Command alias registration</h3>
+      <p>Build failed: exception: badrequesterror(&#39;error code: 400&#39;).</p>
+      <div class="trail">cand-015, C5</div>
+    </article>
+    
+  </div>
+  
+</section>
+
+<section aria-labelledby="cost">
+  <h2 id="cost">What the run took</h2>
+  
+  <div class="two">
+    <div>
+      <p class="intro">From proposal to dataset.</p>
+      <div class="funnel">
+        
+        <span>Proposed</span><span class="bar " style="width: 100.0%"></span><span class="num">15</span>
+        
+        <span>Built and oracle 1.0</span><span class="bar " style="width: 1%"></span><span class="num">0</span>
+        
+        <span>Passed G0 to G8</span><span class="bar " style="width: 1%"></span><span class="num">0</span>
+        
+        <span>Shipped</span><span class="bar pass" style="width: 1%"></span><span class="num">0</span>
+        
+      </div>
+    </div>
+    <div>
+      <p class="intro">Pass rate of each check among candidates that reached it.</p>
+      <div class="funnel checks">
+        
+      </div>
+    </div>
+  </div>
+  <ul class="facts">
+    <li>LLM requests <b>5</b></li>
+    <li>Answered from cache <b>0</b></li>
+    <li>Repair rounds in shipped tasks <b>0</b></li>
+    <li>Baseline suite runs <b>14.1 s, 9.4 s, 9.6 s</b></li>
+  </ul>
+</section>
+
+<footer>
+  <p>Generated by <code>taskforge report</code> from <code>/mnt/c/SATHYA/CHAINIAM3003/mcp-servers/CHAINAIM-DEV/COGNIFORCE/runs/live</code>. Reproduce without API keys:
+    <code>make demo</code>. Check one task yourself: <code>harbor run -p dataset/&lt;task&gt; -a oracle -k 1 -o out --no-delete -y</code>.</p>
+</footer>
+</main>
+<script>
+  // Filter the rejected gallery by the step that stopped each candidate.
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var f = chip.dataset.filter;
+      document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+      document.querySelectorAll('.reject').forEach(function (card) { card.hidden = f !== 'all' && card.dataset.group !== f; });
+    });
+  });
+</script>
+</body>
+</html>

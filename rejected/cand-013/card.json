@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "control_flow",
+  "category": "C5",
+  "difficulty": "L2",
+  "difficulty_explanation": "Adds hook lists to Context/Command. Command.invoke() runs hooks before callback. Hooks receive Context. Error handling propagates.",
+  "id": "cand-013",
+  "kind": "feature",
+  "new_public_names": [
+    "Context.pre_invoke_hooks",
+    "Command.pre_invoke",
+    "Group.pre_invoke"
+  ],
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "title": "Pre-invocation context hooks",
+  "user_story": "As a CLI author, I want to register callbacks that run before any command executes so that I can set up logging, metrics, or validation globally.",
+  "why_realistic": "Common for auth checks, config loading, telemetry. Click has call_on_close() for post-execution; pre-invoke is the missing counterpart."
+}

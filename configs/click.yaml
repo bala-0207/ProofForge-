@@ -1,0 +1,43 @@
+team:
+  author_name: "COGNIFORCE"
+  author_email: "balamurughangopal@gmail.com"
+repo:
+  name: pallets/click
+  url: https://github.com/pallets/click.git
+  base_tag: "8.5.1"
+  base_commit: "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+  license: "BSD-3-Clause"           # verified: click 8.5.1 pyproject + LICENSE.txt
+  src_dir: "src/click"
+  tests_dir: "tests"
+  changes_file: "CHANGES.md"        # click uses CHANGES.md (not .rst) at 8.5.1
+  style_example: "tests/test_options.py"
+runtime:
+  python_image: "python:3.12-slim"  # click 8.5.1 requires-python >=3.10
+  test_requirements: ["pytest==9.0.2"]   # pinned from click 8.5.1 uv.lock (dependency-group "tests")
+generation:
+  candidates: 15
+  final_k: 5
+  max_repair: 3
+  max_spec_revisions: 1
+  max_context_chars: 120000
+  temperature_gen: 0.2
+  temperature_judge: 0.0
+  max_tokens: 16384
+gauntlet:
+  mutants: 12
+  kill_threshold: 0.8
+  kill_basis: f2p                   # only the new feature tests count as killing a mutant
+  flake_runs: 3
+  second_impl_policy: report        # hackathon cut line: G6 records only
+  max_p2p_excluded: 5
+  run_timeout: 900
+  mutant_timeout: 300
+variation:
+  max_file_jaccard: 0.5
+  max_text_cosine: 0.45
+  max_test_overlap: 0.3
+  min_behaviour_types: 4
+models:
+  gen:      { base_url_env: GEN_BASE_URL,      key_env: GEN_API_KEY,    model_env: GEN_MODEL,      json_mode: false }
+  second:   { base_url_env: SECOND_BASE_URL,   key_env: SECOND_API_KEY, model_env: SECOND_MODEL,   json_mode: false }
+  fallback: { base_url_env: FALLBACK_BASE_URL, key_env: FALLBACK_API_KEY, model_env: FALLBACK_MODEL, json_mode: false }

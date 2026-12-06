@@ -1,0 +1,26 @@
+version = "1.0"
+
+[metadata]
+author_name = {{ author_name | toml }}
+author_email = {{ author_email | toml }}
+category = "feature-development"
+tags = {{ tags | toml }}
+difficulty = {{ difficulty | toml }}
+difficulty_explanation = {{ difficulty_explanation | toml }}
+repo_url = {{ repo_url | toml }}
+repo_name = {{ repo_name | toml }}
+base_commit = {{ base_commit | toml }}
+base_tag = {{ base_tag | toml }}
+license = {{ license | toml }}
+generator = {{ generator | toml }}
+taskforge_task_id = {{ task_id | toml }}
+
+[verifier]
+timeout_sec = 600.0
+network_mode = "no-network"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 900.0

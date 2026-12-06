@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "control_flow",
+  "category": "C5",
+  "difficulty": "L2",
+  "difficulty_explanation": "Symmetric to pre-invoke. Runs in Context.close() or Command.invoke() finally block. Receives Context and exception info.",
+  "id": "cand-014",
+  "kind": "feature",
+  "new_public_names": [
+    "Context.post_invoke_hooks",
+    "Command.post_invoke",
+    "Group.post_invoke"
+  ],
+  "target_files": [
+    "src/click/core.py"
+  ],
+  "title": "Post-invocation context hooks",
+  "user_story": "As a CLI author, I want to register callbacks that run after a command completes (success or failure) so that I can clean up, report metrics, or send notifications.",
+  "why_realistic": "Complements pre-invoke. call_on_close() exists but runs at context teardown; post-invoke runs immediately after command with result access."
+}

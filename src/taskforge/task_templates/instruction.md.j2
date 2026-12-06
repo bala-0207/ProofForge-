@@ -1,0 +1,35 @@
+# {{ spec.title }}
+
+## Background
+
+{{ spec.background }}
+
+## Requirements
+
+{% for r in spec.requirements -%}
+- **{{ r.id }}.** {{ r.text }}
+{% endfor %}
+## Public API
+
+{% for sig in spec.public_api -%}
+- `{{ sig }}`
+{% endfor %}
+## Examples
+{% for ex in spec.examples %}
+### {{ ex.description }}
+
+```
+{{ ex.code }}
+```
+
+Expected output{% if ex.exit_code is not none %} (exit code {{ ex.exit_code }}){% endif %}:
+
+```
+{{ ex.expected_output }}
+```
+{% endfor %}
+## Constraints
+
+{% for c in spec.constraints -%}
+- {{ c }}
+{% endfor %}

@@ -1,0 +1,13 @@
+FROM {{ python_image }}
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates less \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+# Single-commit history: the agent cannot browse future upstream commits.
+RUN git init -q /app && cd /app \
+ && git remote add origin {{ repo_url }} \
+ && git fetch -q --depth 1 origin {{ base_commit }} \
+ && git checkout -q FETCH_HEAD \
+ && test "$(git rev-parse HEAD)" = "{{ base_commit }}" \
+ && git remote remove origin
+RUN pip install --no-cache-dir -e . {{ test_requirements }}
+ENV PYTHONDONTWRITEBYTECODE=1

@@ -1,0 +1,6 @@
+{
+  "candidate": "cand-013",
+  "category": "C5",
+  "reason": "build failed: exception: BadRequestError('Error code: 400')",
+  "title": "Pre-invocation context hooks"
+}

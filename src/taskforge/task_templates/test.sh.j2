@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -uo pipefail
+BASE_COMMIT="{{ base_commit }}"
+mkdir -p /logs/verifier
+cd /app || exit 1
+# Anti-tamper: restore click's original tests, drop anything the agent added there.
+git checkout -q "$BASE_COMMIT" -- tests/ || exit 1
+git clean -fdq tests/ || exit 1
+cp /tests/feature/test_*.py /app/tests/ || exit 1
+export TF_RESULTS=/logs/verifier/results.json
+rm -f "$TF_RESULTS"
+PYTHONPATH=/tests python -m pytest tests/ -p tf_results_plugin -p no:cacheprovider \
+  --continue-on-collection-errors -q > /logs/verifier/pytest.log 2>&1
+python /tests/compute_reward.py \
+  --results "$TF_RESULTS" \
+  --f2p /tests/fail_to_pass.json --p2p /tests/pass_to_pass.json \
+  --reward-out /logs/verifier/reward.txt \
+  --breakdown-out /logs/verifier/breakdown.json
+exit 0

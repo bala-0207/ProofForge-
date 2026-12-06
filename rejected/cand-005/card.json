@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "rule_enforcement",
+  "category": "C2",
+  "difficulty": "L2",
+  "difficulty_explanation": "Similar infrastructure to mutually_exclusive but validates co-occurrence. Needs validation after all options parsed.",
+  "id": "cand-005",
+  "kind": "feature",
+  "new_public_names": [
+    "Option.required_with",
+    "required_with"
+  ],
+  "target_files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "title": "Required-together option groups",
+  "user_story": "As a CLI author, I want to declare options that must appear together (e.g., --username and --password) so that partial configuration is rejected early.",
+  "why_realistic": "Authentication pairs, TLS cert/key pairs, and coordinate pairs (--lat/--lon) are real-world cases where options are inseparable."
+}

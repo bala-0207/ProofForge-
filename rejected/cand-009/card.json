@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "output_rendering",
+  "category": "C3",
+  "difficulty": "L2",
+  "difficulty_explanation": "Adds verbosity level to Context. HelpFormatter sections check level. Option to add --help-verbose automatically.",
+  "id": "cand-009",
+  "kind": "feature",
+  "new_public_names": [
+    "Command.help_verbose",
+    "Context.help_mode"
+  ],
+  "target_files": [
+    "src/click/core.py",
+    "src/click/formatting.py"
+  ],
+  "title": "Compact and verbose help modes",
+  "user_story": "As a CLI author, I want to provide --help (compact) and --help-verbose (full) so that casual users see essentials while power users get complete reference.",
+  "why_realistic": "Common pattern (docker, terraform). Click currently only has --help. Verbose mode shows hidden options, env vars, examples."
+}

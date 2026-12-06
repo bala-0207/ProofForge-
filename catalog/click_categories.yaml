@@ -1,0 +1,12 @@
+categories:
+  C1: { name: "New parameter type",        behaviour_type: parse_validate,     hint: "a new click.ParamType subclass that parses and validates a value format" }
+  C2: { name: "Inter-option rules",        behaviour_type: rule_enforcement,   hint: "declarative rules between parameters (requires / excludes / at-least-one)" }
+  C3: { name: "Help & output formatting",  behaviour_type: output_rendering,   hint: "new information or layout in generated --help output" }
+  C4: { name: "Shell completion",          behaviour_type: interaction,        hint: "completion items or behaviour for parameters" }
+  C5: { name: "Invocation & context flow", behaviour_type: control_flow,       hint: "how commands are resolved or invoked, context hooks" }
+  C6: { name: "Defaults & value sources",  behaviour_type: resolution_order,   hint: "where default values come from and how the source is reported" }
+  C7: { name: "Testing utilities",         behaviour_type: developer_tooling,  hint: "extensions to click.testing.CliRunner or Result" }
+  C8: { name: "Prompts & interaction",     behaviour_type: user_interaction,   hint: "prompt/confirm behaviour testable with CliRunner input" }
+rules:
+  max_cards_per_category: 3
+  allowed_paths: ["src/click/"]

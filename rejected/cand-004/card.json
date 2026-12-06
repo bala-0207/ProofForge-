@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "rule_enforcement",
+  "category": "C2",
+  "difficulty": "L2",
+  "difficulty_explanation": "Requires changes to Option class to track group membership, and validation in Command.parse_args() or Parameter.handle_parse_result(). Decorator support needed.",
+  "id": "cand-004",
+  "kind": "feature",
+  "new_public_names": [
+    "Option.mutually_exclusive",
+    "mutually_exclusive"
+  ],
+  "target_files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "title": "Mutually exclusive option groups",
+  "user_story": "As a CLI author, I want to declare groups of options that are mutually exclusive so that users cannot combine conflicting flags like --verbose and --quiet.",
+  "why_realistic": "Common CLI pattern (e.g., --json vs --yaml output). argparse has add_mutually_exclusive_group(); Click users request this frequently."
+}

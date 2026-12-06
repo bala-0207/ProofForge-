@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "output_rendering",
+  "category": "C3",
+  "difficulty": "L2",
+  "difficulty_explanation": "Modifies Command.format_help() and HelpFormatter to respect a configurable section order. Adds context setting for global default.",
+  "id": "cand-007",
+  "kind": "feature",
+  "new_public_names": [
+    "Command.help_sections",
+    "Context.help_section_order"
+  ],
+  "target_files": [
+    "src/click/core.py",
+    "src/click/formatting.py"
+  ],
+  "title": "Custom help section ordering",
+  "user_story": "As a CLI author, I want to control the order of help sections (options, arguments, commands, epilog) so that the most important information appears first.",
+  "why_realistic": "Large CLIs (kubectl, aws) prioritize examples or common commands. Click currently has fixed order: usage, options, commands, epilog."
+}

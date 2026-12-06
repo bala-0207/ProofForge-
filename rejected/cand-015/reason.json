@@ -1,0 +1,6 @@
+{
+  "candidate": "cand-015",
+  "category": "C5",
+  "reason": "build failed: exception: BadRequestError('Error code: 400')",
+  "title": "Command alias registration"
+}

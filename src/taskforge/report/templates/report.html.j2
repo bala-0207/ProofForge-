@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskForge proof report: click {{ d.run.base_tag }}</title>
+<style>
+  :root {
+    --paper: #E9EDF1;
+    --sheet: #F6F8FA;
+    --ink: #18212C;
+    --ink-soft: #4A5663;
+    --steel: #8995A2;
+    --rule: #C9D1D9;
+    --pass: #1E6F55;
+    --fail: #A8231B;
+    --cobalt: #2944B8;
+    --grot: "Bahnschrift", "DIN Alternate", "DIN 2014", "Roboto Condensed", "Arial Narrow", sans-serif;
+    --serif: "Charter", "Bitstream Charter", "Sitka Text", "Iowan Old Style", Georgia, serif;
+    --code: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); }
+  body { margin: 0; font: 17px/1.6 var(--serif); }
+  a { color: var(--cobalt); }
+  :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
+  .page { max-width: 1080px; margin: 0 auto; padding: 56px 28px 96px; }
+  h1, h2, h3, .num, table, .chip, .stamp, .legend, .facts { font-family: var(--grot); font-variant-numeric: tabular-nums; }
+  h1 { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.04; font-weight: 600; letter-spacing: -0.01em;
+       margin: 0 0 18px; max-width: 18ch; font-stretch: condensed; }
+  h2 { font-size: 27px; line-height: 1.2; font-weight: 600; margin: 0 0 6px; }
+  h3 { font-size: 19px; font-weight: 600; margin: 0; }
+  p { max-width: 68ch; margin: 0 0 14px; }
+  .lede { font-size: 19px; color: var(--ink-soft); max-width: 60ch; }
+  code, .id { font-family: var(--code); font-size: 0.84em; }
+  section { margin-top: 72px; }
+  section > .intro { color: var(--ink-soft); margin-bottom: 22px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--ink-soft); }
+  .facts b { color: var(--ink); font-weight: 600; }
+
+  /* The proof sheet: one row of stamps per shipped task. */
+  .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 26px 26px 18px; margin-top: 40px; overflow-x: auto; }
+  .proof { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 760px; }
+  .proof th { font-weight: 500; font-size: 13px; color: var(--ink-soft); text-align: center; padding: 0 0 10px; }
+  .proof th:first-child { text-align: left; }
+  .proof td { padding: 7px 0; border-top: 1px solid var(--rule); text-align: center; }
+  .proof td.task { text-align: left; padding-right: 18px; font-size: 16px; }
+  .proof td.task small { display: block; color: var(--ink-soft); font-size: 13px; }
+  .stamp { --i: 0; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+           font-size: 13px; font-weight: 700; border: 2px solid currentColor; position: relative;
+           animation: press .32s cubic-bezier(.2,.9,.3,1.4) both; animation-delay: calc(var(--i) * 40ms); }
+  .stamp.pass { background: var(--pass); color: var(--sheet); border-color: var(--pass); box-shadow: inset 0 0 0 3px var(--sheet), 0 0 0 0 var(--pass); }
+  .stamp.fail { color: var(--fail); background: transparent; transform: rotate(-9deg); }
+  .stamp.fail::after { content: ""; position: absolute; inset: 17px -3px auto; height: 2px; background: var(--fail); transform: rotate(-38deg); }
+  .stamp.skip { color: var(--steel); border-style: dashed; background: transparent; }
+  .stamp.none { color: var(--rule); border-style: dotted; background: transparent; }
+  @keyframes press { from { opacity: 0; transform: scale(1.5) rotate(-14deg); } }
+  .stamp.fail { animation-name: press-fail; }
+  @keyframes press-fail { from { opacity: 0; transform: scale(1.5) rotate(-24deg); } to { transform: rotate(-9deg); } }
+  @media (prefers-reduced-motion: reduce), print { .stamp { animation: none; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 16px; font-size: 14px; color: var(--ink-soft); align-items: center; }
+  .legend .stamp { width: 22px; height: 22px; font-size: 0; border-width: 2px; animation: none; vertical-align: middle; margin-right: 6px; }
+  .legend .stamp.pass { box-shadow: inset 0 0 0 2px var(--sheet); }
+  .legend .stamp.fail::after { inset: 8px -3px auto; }
+  .empty { border: 2px dashed var(--steel); border-radius: 6px; padding: 22px 24px; color: var(--ink-soft); }
+
+  /* Tables */
+  table.data { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .scroll { overflow-x: auto; }
+  table.data th { text-align: left; font-weight: 500; color: var(--ink-soft); border-bottom: 2px solid var(--ink); padding: 6px 12px 6px 0; white-space: nowrap; }
+  table.data td { border-bottom: 1px solid var(--rule); padding: 9px 12px 9px 0; vertical-align: top; }
+  table.data td.r, table.data th.r { text-align: right; }
+  table.data td code { white-space: nowrap; }
+  .ok { color: var(--pass); font-weight: 600; }
+  .bad { color: var(--fail); font-weight: 600; }
+
+  /* Per-task evidence */
+  details.task { border-top: 1px solid var(--ink); padding: 14px 0; }
+  details.task:last-of-type { border-bottom: 1px solid var(--ink); }
+  details.task summary { cursor: pointer; display: flex; gap: 16px; align-items: baseline; list-style: none; font-family: var(--grot); }
+  details.task summary::-webkit-details-marker { display: none; }
+  details.task summary::before { content: "+"; font-weight: 700; width: 14px; color: var(--cobalt); }
+  details.task[open] summary::before { content: "\2212"; }
+  details.task summary .meta { margin-left: auto; color: var(--ink-soft); font-size: 14px; white-space: nowrap; }
+  .evidence { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; margin: 18px 0 6px 30px; }
+  .evidence h4 { font: 600 15px var(--grot); margin: 0 0 6px; }
+  .evidence ol { margin: 0; padding-left: 0; list-style: none; }
+  .evidence ol li { margin-bottom: 8px; display: grid; grid-template-columns: 34px 1fr; }
+  .evidence ol li b { font-family: var(--grot); color: var(--ink-soft); }
+  .verdict { font-family: var(--grot); font-weight: 600; }
+  .quiet { color: var(--ink-soft); font-size: 15px; }
+  .block { margin-bottom: 18px; }
+
+  /* Variation: each metric is a bar with the threshold drawn as a tick. */
+  .meter { position: relative; height: 10px; background: var(--rule); border-radius: 5px; min-width: 110px; }
+  .meter i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--pass); }
+  .meter i.over { background: var(--fail); }
+  .meter u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+  .meter + span { font-size: 13px; color: var(--ink-soft); }
+
+  /* Rejected gallery */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .chip { font-size: 14px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px; padding: 4px 13px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .reject { background: var(--sheet); border-left: 4px solid var(--fail); padding: 14px 16px; }
+  .reject h3 { font-size: 16px; margin-bottom: 4px; }
+  .reject p { font-size: 15px; margin: 0; }
+  .reject .trail { font-family: var(--grot); font-size: 13px; color: var(--ink-soft); margin-top: 8px; }
+  .reject[hidden] { display: none; }
+
+  /* Funnel */
+  .funnel { display: grid; grid-template-columns: 150px 1fr 48px; gap: 8px 14px; align-items: center; font-family: var(--grot); max-width: 720px; }
+  .funnel.checks { grid-template-columns: 210px 1fr 48px; }
+  .funnel .bar { height: 18px; background: var(--ink); border-radius: 2px; }
+  .funnel .bar.pass { background: var(--pass); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  footer { margin-top: 88px; padding-top: 18px; border-top: 2px solid var(--ink); color: var(--ink-soft); font-size: 15px; }
+  @media (max-width: 760px) {
+    .page { padding: 32px 16px 64px; }
+    .evidence, .two { grid-template-columns: 1fr; margin-left: 0; }
+    details.task summary .meta { display: none; }
+    .funnel { grid-template-columns: 110px 1fr 40px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+{% set n = d.tasks|length %}
+<header>
+  {% if n %}
+  <h1>{{ n }} click feature task{{ 's' if n != 1 }}, each proven against ten checks.</h1>
+  {% else %}
+  <h1>No task has passed every check yet.</h1>
+  {% endif %}
+  <p class="lede">TaskForge turns click {{ d.run.base_tag }} into Harbor feature-development tasks. A task ships only
+    if its hidden tests fail before the feature exists, pass after it, catch injected bugs, stay stable,
+    and describe something click main does not already do.</p>
+  <ul class="facts">
+    <li>Base commit <b><code>{{ d.run.base_commit[:12] }}</code></b></li>
+    <li>Regression tests kept green <b>{{ d.baseline.p2p_count or '–' }}</b></li>
+    <li>Generator <b>{{ (d.run.models or {}).get('gen') or '–' }}</b></li>
+    <li>Second implementer <b>{{ (d.run.models or {}).get('second') or '–' }}</b></li>
+    <li>LLM mode <b>{{ d.run.llm_mode or '–' }}</b></li>
+  </ul>
+</header>
+
+<div class="sheet" role="region" aria-label="Proof sheet">
+  {% if n %}
+  <table class="proof">
+    <thead><tr><th scope="col">Task</th>
+      {% for g in d.all_checks %}<th scope="col" title="{{ d.check_names[g] }}">{{ g }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for t in d.tasks %}{% set row = loop.index0 %}
+      <tr><td class="task"><code>{{ t.scorecard.task_name }}</code><small>{{ t.category_name }}</small></td>
+      {% for g in d.all_checks %}{% set c = t.checks.get(g) %}
+        {% set cls = 'none' if not c else ('skip' if c.skipped else ('pass' if c.passed else 'fail')) %}
+        {% set word = 'not run' if not c else ('skipped' if c.skipped else ('passed' if c.passed else 'failed')) %}
+        <td><span class="stamp {{ cls }}" style="--i: {{ row * 2 + loop.index0 }}" role="img"
+          aria-label="{{ g }} {{ d.check_names[g] }}: {{ word }}" title="{{ d.check_names[g] }}: {{ word }}">{{ g }}</span></td>
+      {% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="legend">
+    <span><span class="stamp pass"></span>passed</span>
+    <span><span class="stamp fail"></span>failed</span>
+    <span><span class="stamp skip"></span>skipped by flag</span>
+    <span><span class="stamp none"></span>not run</span>
+  </div>
+  {% else %}
+  <div class="empty">The run has {{ d.metrics.candidates }} candidate{{ 's' if d.metrics.candidates != 1 }} and none has been
+    selected. Run <code>taskforge run-all</code>, or see below for why candidates were rejected.</div>
+  {% endif %}
+</div>
+
+<section aria-labelledby="shipped">
+  <h2 id="shipped">What shipped</h2>
+  <p class="intro">Each row is a folder in <code>dataset/</code>. The official Harbor rewards come from
+    <code>harbor run -a nop</code> and <code>harbor run -a oracle</code> on that folder.</p>
+  {% if n %}
+  <div class="scroll"><table class="data">
+    <thead><tr><th>Task</th><th>Category</th><th>Kind</th><th>Level</th><th class="r">Requirements</th>
+      <th class="r">Feature tests</th><th class="r">Regression tests</th><th class="r">Mutants caught</th>
+      <th class="r">Harbor nop / oracle</th></tr></thead>
+    <tbody>{% for t in d.tasks %}{% set sc = t.scorecard %}
+      <tr><td><code>{{ sc.task_name }}</code></td><td>{{ t.category_name }}</td><td>{{ t.kind }}</td>
+        <td>{{ t.difficulty }}</td><td class="r num">{{ t.requirements|length }}</td>
+        <td class="r num">{{ sc.f2p_count }}</td><td class="r num">{{ sc.p2p_count }}</td>
+        <td class="r num">{{ sc.mutation_score|pct }}</td>
+        {% set h = t.harbor %}
+        <td class="r num">{% if h %}<span class="{{ 'ok' if h.nop == 0.0 else 'bad' }}">{{ h.nop }}</span> / <span class="{{ 'ok' if h.oracle == 1.0 else 'bad' }}">{{ h.oracle }}</span>{% else %}not checked yet{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="empty">Nothing has shipped yet.</p>{% endif %}
+</section>
+
+{% if n %}
+<section aria-labelledby="proven">
+  <h2 id="proven">How each task was proven</h2>
+  <p class="intro">Open a task to read its requirements and the evidence behind the novelty, fairness and mutation checks.</p>
+  {% for t in d.tasks %}{% set sc = t.scorecard %}
+  <details class="task">
+    <summary><h3>{{ t.title }}</h3><span class="meta">{{ sc.repair_attempts }} repair{{ 's' if sc.repair_attempts != 1 }}</span></summary>
+    <div class="evidence">
+      <div>
+        <p>{{ t.user_story }}</p>
+        <h4>Requirements the agent receives</h4>
+        <ol>{% for r in t.requirements %}<li><b>{{ r.id }}</b><span>{{ r.text }}</span></li>{% endfor %}</ol>
+      </div>
+      <div>
+        {% if t.novelty %}<div class="block"><h4>Novelty against click main</h4>
+          {% set nv = t.novelty.judge %}
+          <p><span class="verdict {{ 'ok' if nv.verdict == 'novel' else 'bad' }}">{{ nv.verdict }}</span>.
+            {{ t.novelty.new_public_names|length }} new public name{{ 's' if t.novelty.new_public_names|length != 1 }},
+            {{ t.novelty.name_clashes|length }} already upstream.</p>
+          <p class="quiet">{{ nv.reasoning }}</p></div>{% endif %}
+        {% if t.second_impl %}<div class="block"><h4>Second implementer</h4>
+          {% set s2 = t.second_impl %}
+          {% if s2.skipped %}<p class="quiet">Skipped by flag.</p>
+          {% elif s2.outcome == 'rate_limited' %}<p class="quiet">Not run: the free daily quota of <code>{{ s2.model }}</code> was used up (report-only check).</p>
+          {% else %}<p><code>{{ s2.model }}</code> wrote its own patch from the same document and scored
+            <span class="verdict {{ 'ok' if s2.reward == 1.0 else 'bad' }}">{{ s2.reward if s2.reward is not none else 'no patch' }}</span>
+            on the hidden tests (policy: {{ s2.policy }}).</p>{% endif %}</div>{% endif %}
+        {% if t.mutation and not t.mutation.skipped %}<div class="block"><h4>Mutation</h4>
+          <p>{{ t.mutation.mutants }} mutants of added lines; feature tests killed {{ t.mutation.kill_rate_f2p|pct }}{% if t.mutation.kill_rate_any is not none %},
+            the full suite killed {{ t.mutation.kill_rate_any|pct }}{% endif %}. Threshold {{ t.mutation.threshold|pct }} on
+            {{ 'feature tests' if t.mutation.kill_basis == 'f2p' else 'the full suite' }}.</p></div>{% endif %}
+      </div>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+
+<section aria-labelledby="survivors">
+  <h2 id="survivors">Mutants that survived</h2>
+  <p class="intro">A survivor is a change to the reference implementation that no feature test noticed. A few are expected; many would mean weak tests.</p>
+  {% set ns = namespace(rows=[]) %}
+  {% for t in d.tasks %}{% if t.mutation and t.mutation.survivors %}{% for s in t.mutation.survivors %}{% set ns.rows = ns.rows + [(t.scorecard.task_name, s)] %}{% endfor %}{% endif %}{% endfor %}
+  {% if ns.rows %}
+  <div class="scroll"><table class="data">
+    <thead><tr><th>Task</th><th>File and line</th><th>Mutation</th><th class="r">Reward</th></tr></thead>
+    <tbody>{% for name, s in ns.rows %}
+      <tr><td><code>{{ name }}</code></td><td><code>{{ s.path }}:{{ s.line }}</code></td><td>{{ s.op|replace('_', ' ') }}</td><td class="r num">{{ s.reward }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p>Every mutant was caught by the feature tests.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if d.variation and d.variation.details.pairs %}{% set v = d.variation.details %}
+<section aria-labelledby="variation">
+  <h2 id="variation">How different the tasks are</h2>
+  <p class="intro">Every pair of shipped tasks is compared on the files they touch, the wording of their
+    instructions and the identifiers their tests use. The dark tick is the limit; a red bar crosses it.
+    {{ v.categories|length }} categories and {{ v.behaviour_types|length }} behaviour types are represented.</p>
+  <div class="scroll"><table class="data">
+    <thead><tr><th>Pair</th><th>Shared files</th><th>Instruction similarity</th><th>Shared test identifiers</th></tr></thead>
+    <tbody>{% for pair, m in v.pairs.items() %}
+      <tr><td><code>{{ pair }}</code></td>
+      {% for key, lim in [('file_jaccard', v.thresholds.max_file_jaccard), ('text_cosine', v.thresholds.max_text_cosine), ('test_overlap', v.thresholds.max_test_overlap)] %}
+        <td><div class="meter" role="img" aria-label="{{ m[key] }} of limit {{ lim }}"><i class="{{ 'over' if m[key] > lim }}" style="width: {{ (m[key] * 100)|round(1) }}%"></i><u style="left: {{ (lim * 100)|round(1) }}%"></u></div><span>{{ m[key] }}</span></td>
+      {% endfor %}</tr>
+    {% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+
+<section aria-labelledby="rejected">
+  <h2 id="rejected">What was rejected and why</h2>
+  <p class="intro">{{ d.rejected|length }} candidate{{ 's' if d.rejected|length != 1 }} did not ship. Filter by the step that stopped them.</p>
+  {% if d.rejected %}
+  {% set groups = d.rejected|map(attribute='reason_group')|unique|list|sort %}
+  <div class="chips" role="group" aria-label="Filter rejected candidates">
+    <button class="chip" type="button" data-filter="all" aria-pressed="true">All {{ d.rejected|length }}</button>
+    {% for g in groups %}<button class="chip" type="button" data-filter="{{ g }}" aria-pressed="false">{{ d.check_names.get(g, g) }} {{ d.rejected|selectattr('reason_group', 'equalto', g)|list|length }}</button>{% endfor %}
+  </div>
+  <div class="gallery">
+    {% for r in d.rejected %}
+    <article class="reject" data-group="{{ r.reason_group }}">
+      <h3>{{ r.title or r.id }}</h3>
+      <p>{% if r.failed_check %}Failed {{ r.failed_check }}: {{ d.check_names[r.failed_check] }}.{% else %}{{ r.reason|capitalize }}.{% endif %}</p>
+      <div class="trail">{{ r.id }}, {{ r.category }}{% if r.history %}. Attempts: {{ r.history|join(', ') }}{% endif %}</div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<p>No candidate was rejected.</p>{% endif %}
+</section>
+
+<section aria-labelledby="cost">
+  <h2 id="cost">What the run took</h2>
+  {% set m = d.metrics %}{% set top = [m.candidates, 1]|max %}
+  <div class="two">
+    <div>
+      <p class="intro">From proposal to dataset.</p>
+      <div class="funnel">
+        {% for label, val in [('Proposed', m.candidates), ('Built and oracle 1.0', m.built), ('Passed G0 to G8', m.gauntlet_passed), ('Shipped', m.selected)] %}
+        <span>{{ label }}</span><span class="bar {{ 'pass' if loop.last }}" style="width: {{ [(val / top * 100), 1]|max }}%"></span><span class="num">{{ val }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div>
+      <p class="intro">Pass rate of each check among candidates that reached it.</p>
+      <div class="funnel checks">
+        {% for g, r in m.check_pass_rate.items() %}
+        <span title="{{ r.name }}">{{ g }} {{ r.name }}</span><span class="bar pass" style="width: {{ [(r.passed / [r.reached, 1]|max * 100), 1]|max }}%"></span><span class="num">{{ r.passed }}/{{ r.reached }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <ul class="facts">
+    <li>LLM requests <b>{{ m.llm_requests }}</b></li>
+    <li>Answered from cache <b>{{ m.cache_hits }}</b></li>
+    <li>Repair rounds in shipped tasks <b>{{ m.repairs }}</b></li>
+    <li>Baseline suite runs <b>{{ d.baseline.durations|join(' s, ') }} s</b></li>
+  </ul>
+</section>
+
+<footer>
+  <p>Generated by <code>taskforge report</code> from <code>{{ d.run.run_dir }}</code>. Reproduce without API keys:
+    <code>make demo</code>. Check one task yourself: <code>harbor run -p dataset/&lt;task&gt; -a oracle -k 1 -o out --no-delete -y</code>.</p>
+</footer>
+</main>
+<script>
+  // Filter the rejected gallery by the step that stopped each candidate.
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var f = chip.dataset.filter;
+      document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+      document.querySelectorAll('.reject').forEach(function (card) { card.hidden = f !== 'all' && card.dataset.group !== f; });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "output_rendering",
+  "category": "C3",
+  "difficulty": "L2",
+  "difficulty_explanation": "Adds markdown parsing (using stdlib or minimal parser) to HelpFormatter.write_text(). Detects terminal capabilities via color flag.",
+  "id": "cand-008",
+  "kind": "feature",
+  "new_public_names": [
+    "HelpFormatter.markdown",
+    "Context.markdown_help"
+  ],
+  "target_files": [
+    "src/click/formatting.py",
+    "src/click/core.py"
+  ],
+  "title": "Markdown rendering in help text",
+  "user_story": "As a CLI author, I want to write help text in Markdown so that it renders nicely in terminals that support it and degrades gracefully otherwise.",
+  "why_realistic": "Modern CLIs (gh, cargo) use rich help. Click's wrap_text() is basic; markdown supports headers, lists, code blocks for complex docs."
+}

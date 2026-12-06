@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "interaction",
+  "category": "C4",
+  "difficulty": "L1",
+  "difficulty_explanation": "Adds glob_pattern parameter to Path/File types. shell_complete() filters with fnmatch/glob. Minimal core changes.",
+  "id": "cand-011",
+  "kind": "feature",
+  "new_public_names": [
+    "Path.glob_pattern",
+    "File.glob_pattern"
+  ],
+  "target_files": [
+    "src/click/shell_completion.py",
+    "src/click/types.py"
+  ],
+  "title": "Glob pattern file completion",
+  "user_story": "As a CLI author, I want file completions to support glob patterns (e.g., *.yaml, src/**/*.py) so that users only see relevant files.",
+  "why_realistic": "Very common need: --config *.yaml, --test test_*.py. Click's Path.completion returns all files; filtering improves UX significantly."
+}

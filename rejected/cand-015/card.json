@@ -1,0 +1,21 @@
+{
+  "behaviour_type": "control_flow",
+  "category": "C5",
+  "difficulty": "L2",
+  "difficulty_explanation": "Group stores alias->command mapping. resolve_command() checks aliases. Help formatting shows aliases. Decorator parameter.",
+  "id": "cand-015",
+  "kind": "feature",
+  "new_public_names": [
+    "Command.aliases",
+    "Group.aliases",
+    "command.aliases",
+    "group.aliases"
+  ],
+  "target_files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "title": "Command alias registration",
+  "user_story": "As a CLI author, I want to define aliases for commands (e.g., 'rm' for 'remove') so that users can use shorter or alternative names.",
+  "why_realistic": "Ubiquitous in CLIs (git co=checkout, k8s po=pods). Click users currently workaround with multiple @command decorators."
+}

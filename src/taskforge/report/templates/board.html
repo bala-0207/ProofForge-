@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaskForge: the line</title>
+<style>
+  :root {
+    --ground: #16212C; --panel: #1E2B38; --rail: #33475A; --rail-soft: #283949;
+    --text: #D9E2EA; --muted: #8C9DAE; --faint: #5D7083;
+    --ember: #A8321F; --heat: #EE7A1F; --white-hot: #FFE6A6;
+    --tempered: #7CCFB5; --quench: #E5574E; --amber: #E8B04A;
+    --face: "Bahnschrift", "DIN Alternate", "DIN 2014", "Roboto Condensed", "Arial Narrow", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--ground); color: var(--text); }
+  body { margin: 0; font: 15px/1.5 var(--face); font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--white-hot); outline-offset: 3px; }
+  a { color: var(--white-hot); }
+  .wrap { max-width: 1500px; margin: 0 auto; padding: 18px 28px 48px; }
+
+  /* Top bar: wordmark, state, clock, yield billets */
+  .top { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 28px; align-items: end; }
+  .mark { font-size: 40px; line-height: .9; font-weight: 700; font-stretch: 75%; letter-spacing: -.01em; margin: 0; }
+  .mark small { display: block; font-size: 15px; font-weight: 400; font-stretch: 100%; color: var(--muted); letter-spacing: 0; margin-top: 6px; }
+  .state { justify-self: start; align-self: center; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;
+           padding: 4px 12px 4px 10px; border-radius: 99px; background: var(--panel); border: 1px solid var(--rail); }
+  .state i { width: 9px; height: 9px; border-radius: 50%; background: var(--quench); }
+  .state.live i { animation: beat 1.4s ease-in-out infinite; }
+  .state.replay i { background: var(--white-hot); }
+  .state.done i { background: var(--tempered); }
+  .clock { font-size: 46px; line-height: .9; font-weight: 600; font-stretch: 75%; text-align: right; }
+  .clock small { display: block; font-size: 13px; font-weight: 400; font-stretch: 100%; color: var(--muted); }
+  .billets { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; margin-top: 14px; }
+  .yield { font-size: 15px; color: var(--muted); white-space: nowrap; }
+  .yield b { color: var(--text); font-size: 22px; font-weight: 600; }
+  .bar { display: flex; gap: 4px; height: 14px; }
+  .bar span { flex: 1; border-radius: 2px; background: var(--rail-soft); transition: background .4s; position: relative; }
+  .bar span.work { background: var(--heat); box-shadow: 0 0 10px var(--heat); }
+  .bar span.built { background: #4E8C7A; }
+  .bar span.pass { background: var(--tempered); }
+  .bar span.ship { background: var(--white-hot); }
+  .bar span.fail { background: #5A2A2A; }
+  .stats { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .stats b { color: var(--text); font-weight: 600; }
+  .models { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+  .models b { color: var(--text); font-weight: 400; }
+
+  /* The line */
+  .line { margin-top: 20px; background: radial-gradient(ellipse at 50% 120%, #1F3142 0%, var(--ground) 70%); border-top: 1px solid var(--rail-soft); border-bottom: 1px solid var(--rail-soft); }
+  svg.track { display: block; width: 100%; height: auto; }
+  .edge { fill: none; stroke: var(--rail); stroke-width: 2; }
+  .edge.back { stroke-dasharray: 3 5; }
+  .edge.hot { stroke: var(--heat); }
+  .stn .ring { fill: var(--panel); stroke: var(--rail); stroke-width: 2; transition: stroke .3s; }
+  .stn .core { fill: #2A3B4C; transition: fill .4s; }
+  .stn .glow { opacity: 0; }
+  .stn.work .glow { opacity: .75; animation: glow 1.8s ease-in-out infinite; }
+  .stn.work .ring { stroke: var(--heat); }
+  .stn.ok .ring { stroke: var(--tempered); }
+  .stn.bad .ring { stroke: var(--quench); }
+  .stn .name { fill: var(--text); font-size: 15px; font-weight: 600; text-anchor: middle; }
+  .stn .sub { fill: var(--muted); font-size: 12.5px; text-anchor: middle; }
+  .stn.work .sub { fill: var(--white-hot); }
+  .stn .glyph { fill: var(--muted); font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .stn.work .glyph { fill: #2B1206; }
+  .vault rect { fill: var(--panel); stroke: var(--white-hot); stroke-width: 2; }
+  .vault .n { fill: var(--white-hot); font-size: 30px; font-weight: 700; font-stretch: 75%; text-anchor: middle; }
+  .vault .sub { fill: var(--muted); font-size: 12.5px; text-anchor: middle; }
+  .ingot { fill: var(--white-hot); filter: url(#hot); }
+  .ingot.bad { fill: var(--quench); }
+  .flash { fill: none; stroke-width: 3; animation: flash .9s ease-out forwards; }
+  .tick { stroke: var(--rail); stroke-width: 3; stroke-linecap: round; }
+  .tick.ok { stroke: var(--tempered); } .tick.bad { stroke: var(--quench); } .tick.run { stroke: var(--white-hot); }
+
+  .now { margin: 0; padding: 14px 2px 0; font-size: 20px; font-weight: 400; min-height: 2.2em; max-width: 90ch; }
+  .now b { font-weight: 600; color: var(--white-hot); }
+  .now span { color: var(--muted); white-space: nowrap; }
+
+  /* Ledger + log */
+  .lower { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; margin-top: 26px; align-items: start; }
+  h2 { font-size: 17px; font-weight: 600; margin: 0 0 10px; }
+  h2 small { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 8px; }
+  table.ledger { width: 100%; border-collapse: collapse; }
+  .ledger th { font-size: 12px; font-weight: 400; color: var(--muted); padding: 0 1px 8px; text-align: center; white-space: nowrap; }
+  .ledger th:first-child { text-align: left; }
+  .ledger td { padding: 6px 1px; border-top: 1px solid var(--rail-soft); text-align: center; }
+  .ledger td.t { text-align: left; padding-right: 14px; font-size: 14.5px; line-height: 1.3; }
+  .ledger td.t small { display: block; font-size: 12px; color: var(--muted); }
+  .ledger tr.on td.t { color: var(--white-hot); }
+  .ledger tr.on td { background: linear-gradient(90deg, rgba(238,122,31,.10), transparent 60%); }
+  .ledger tr.out td.t { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--quench); }
+  .h { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; font-size: 11px; font-weight: 700; color: var(--faint); border: 1px solid var(--rail-soft); }
+  .h.pass { background: var(--tempered); border-color: var(--tempered); color: #0F2A22; animation: punch .28s cubic-bezier(.2,.9,.3,1.4); }
+  .h.fail { border-color: var(--quench); color: var(--quench); transform: rotate(-8deg); }
+  .h.run { border-color: var(--heat); color: var(--white-hot); box-shadow: 0 0 10px var(--heat); animation: beat 1.4s ease-in-out infinite; }
+  .h.warn { border-color: var(--amber); color: var(--amber); }
+  .h.ship { background: var(--white-hot); border-color: var(--white-hot); color: #3A2306; width: auto; padding: 0 7px; }
+  .empty { color: var(--muted); padding: 18px 0; }
+
+  .log { background: var(--panel); border-radius: 6px; border: 1px solid var(--rail-soft); padding: 14px 0 4px; }
+  .log h2 { padding: 0 16px; }
+  .log ol { list-style: none; margin: 0; padding: 0; max-height: 560px; overflow-y: auto; }
+  .log li { padding: 7px 16px; border-top: 1px solid var(--rail-soft); font-size: 13.5px; line-height: 1.4; animation: arrive .3s ease-out; }
+  .log time { color: var(--faint); margin-right: 8px; }
+  .log .who { font-weight: 600; }
+  .log .ok { color: var(--tempered); } .log .bad { color: var(--quench); } .log .warn { color: var(--amber); }
+  .log .c { color: var(--muted); }
+  .report { margin-top: 18px; font-size: 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @keyframes beat { 50% { opacity: .35; } }
+  @keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
+  @keyframes flash { from { r: 30; opacity: 1; } to { r: 58; opacity: 0; } }
+  @keyframes punch { from { transform: scale(1.6); opacity: 0; } }
+  @keyframes arrive { from { background: rgba(255,230,166,.08); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 1000px) {
+    .lower { grid-template-columns: 1fr; }
+    .top { grid-template-columns: 1fr auto; } .state { grid-row: 2; }
+    .billets { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="mark">TaskForge<small>Turning click 8.5.1 into proven coding tasks</small></h1>
+    <span class="state live" id="state"><i></i><span id="stateText">Live</span></span>
+    <div class="clock"><span id="clock">00:00:00</span><small>run time</small></div>
+    <div class="billets">
+      <span class="yield" id="yield"></span>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <span class="stats" id="stats"></span>
+    </div>
+    <div class="models" id="models"></div>
+  </header>
+
+  <section class="line" aria-label="The production line: each agent is a station">
+    <svg class="track" id="track" viewBox="0 0 1240 372" role="img" aria-labelledby="now"></svg>
+  </section>
+  <p class="now" id="now" aria-live="polite">Waiting for the run to start.</p>
+
+  <div class="lower">
+    <section aria-labelledby="ledger-h">
+      <h2 id="ledger-h">Candidates<small>each task is built, then has to pass every check to ship</small></h2>
+      <table class="ledger"><thead id="lhead"></thead><tbody id="lbody"></tbody></table>
+    </section>
+    <aside class="log" aria-labelledby="log-h">
+      <h2 id="log-h">Live log</h2>
+      <ol id="log"></ol>
+    </aside>
+  </div>
+  <p class="report" id="report"></p>
+</div>
+
+<script>
+// ---- the line: stations, positions, edges ---------------------------------------------------
+const ST = {
+  analyst:   {x: 62,   y: 168, name: "Repo analyst",       verb: "is running click's 2,434 tests",          role: "Proves click's own tests all pass at the pinned commit"},
+  scout:     {x: 178,  y: 168, name: "Feature scout",      verb: "is proposing new features",              role: "Proposes realistic features click does not have yet"},
+  spec:      {x: 300,  y: 168, name: "Spec writer",        verb: "is writing the task description",        role: "Writes numbered, testable requirements"},
+  impl:      {x: 436,  y: 94,  name: "Implementer",        verb: "is writing the solution code",           role: "Writes the reference solution as exact code edits", up: true},
+  tests:     {x: 436,  y: 242, name: "Test author",        verb: "is writing hidden tests from the spec",  role: "Writes hidden tests from the description only, never the code"},
+  runner:    {x: 572,  y: 168, name: "Test runner",        verb: "is running every test in Docker",        role: "Runs all tests in Docker and sends failures back for repair"},
+  judge:     {x: 572,  y: 298, name: "Adjudicator",        verb: "is deciding whether the code or the tests are wrong", role: "On a failure, decides who has to fix it"},
+  inspector: {x: 706,  y: 168, name: "Inspector",          verb: "is running",                             role: "Harbor nop and oracle, mutants, flakiness, spec and scope checks"},
+  novelty:   {x: 830,  y: 94,  name: "Novelty judge",      verb: "is comparing with click's latest code",  role: "Confirms the feature does not already exist upstream", up: true},
+  second:    {x: 956,  y: 168, name: "Second implementer", verb: "is solving it from the spec alone",      role: "A different AI family must be able to solve the task too"},
+  curator:   {x: 1080, y: 168, name: "Curator",            verb: "is choosing the most different tasks",   role: "Keeps the 5 most different tasks that passed everything"},
+};
+const VAULT = {x: 1186, y: 168};
+const EDGES = [["analyst","scout"],["scout","spec"],["spec","impl"],["spec","tests"],["impl","runner"],["tests","runner"],
+  ["runner","judge",30],["judge","impl",-90,1],["judge","tests",-26,1],["runner","impl",-20,1],["runner","tests",20,1],
+  ["runner","inspector"],["inspector","novelty"],["novelty","inspector",34,1],["inspector","second",-60],
+  ["second","curator"],["curator","vault"]];
+const CHECKS = {G0: "baseline integrity", G1: "Harbor nop = 0", G2: "Harbor oracle = 1", G3: "mutation test",
+  G4: "flakiness re-runs", G5: "upstream novelty", G6: "second implementer", G7: "spec lint", G8: "scope and safety"};
+const INSPECT = ["G0", "G7", "G8", "G1", "G2", "G4", "G3"];
+const ORDER = ["G0", "G7", "G8", "G1", "G2", "G4", "G5", "G3", "G6"];
+const COLS = [["spec", "Spec"], ["impl", "Code"], ["tests", "Tests"], ["oracle", "Oracle"], ...ORDER.map(g => [g, g]), ["ship", "Ship"]];
+const NS = "http://www.w3.org/2000/svg";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const speed = Number(new URLSearchParams(location.search).get("speed")) || 0;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const parseTs = ts => Date.parse(ts + "Z") / 1000;
+const fmt = s => [s / 3600, s / 60 % 60, s % 60].map(v => String(Math.floor(v)).padStart(2, "0")).join(":");
+const pos = id => id === "vault" ? VAULT : ST[id];
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+
+function buildTrack() {
+  const svg = $("track");
+  const defs = el("defs", {}, svg);
+  const f = el("filter", {id: "hot", x: "-100%", y: "-100%", width: "300%", height: "300%"}, defs);
+  el("feGaussianBlur", {stdDeviation: "3", result: "b"}, f);
+  const m = el("feMerge", {}, f); el("feMergeNode", {in: "b"}, m); el("feMergeNode", {in: "SourceGraphic"}, m);
+  const g = el("radialGradient", {id: "halo"}, defs);
+  el("stop", {offset: "0", "stop-color": "#EE7A1F", "stop-opacity": ".9"}, g);
+  el("stop", {offset: "1", "stop-color": "#EE7A1F", "stop-opacity": "0"}, g);
+  const eg = el("g", {}, svg);
+  for (const [a, b, bend = 0, back] of EDGES) {
+    const p = pos(a), q = pos(b), mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2;
+    const dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1;
+    const cx = mx - dy / len * bend, cy = my + dx / len * bend;
+    el("path", {id: `e-${a}-${b}`, class: "edge" + (back ? " back" : ""), d: `M${p.x},${p.y} Q${cx},${cy} ${q.x},${q.y}`}, eg);
+  }
+  for (const [id, s] of Object.entries(ST)) {
+    const n = el("g", {class: "stn", id: `s-${id}`, tabindex: "0"}, svg);
+    el("title", {}, n).textContent = `${s.name}: ${s.role}`;
+    el("circle", {class: "glow", cx: s.x, cy: s.y, r: 52, fill: "url(#halo)"}, n);
+    el("circle", {class: "ring", cx: s.x, cy: s.y, r: 27}, n);
+    el("circle", {class: "core", cx: s.x, cy: s.y, r: 19}, n);
+    const gl = el("text", {class: "glyph", x: s.x, y: s.y}, n); gl.id = `g-${id}`;
+    const ly = s.up ? s.y - 44 : s.y + 48;
+    el("text", {class: "name", x: s.x, y: ly}, n).textContent = s.name;
+    const sub = el("text", {class: "sub", x: s.x, y: ly + (s.up ? -17 : 17)}, n); sub.id = `t-${id}`;
+  }
+  // Inspector ticks: one per check it runs, around its ring.
+  const ins = ST.inspector;
+  INSPECT.forEach((gid, i) => {
+    const a = -Math.PI / 2 + (i - (INSPECT.length - 1) / 2) * 0.42;
+    el("line", {class: "tick", id: `k-${gid}`, x1: ins.x + Math.cos(a) * 31, y1: ins.y + Math.sin(a) * 31,
+                x2: ins.x + Math.cos(a) * 38, y2: ins.y + Math.sin(a) * 38}, svg);
+  });
+  const v = el("g", {class: "vault"}, svg);
+  el("title", {}, v).textContent = "Dataset: the tasks that shipped";
+  el("rect", {x: VAULT.x - 34, y: VAULT.y - 30, width: 68, height: 60, rx: 6}, v);
+  const vn = el("text", {class: "n", x: VAULT.x, y: VAULT.y + 11}, v); vn.id = "vaultN"; vn.textContent = "0";
+  el("text", {class: "sub", x: VAULT.x, y: VAULT.y + 50}, v).textContent = "shipped";
+}
+
+// ---- run state from real log events ---------------------------------------------------------
+const S = {agents: {}, cands: {}, order: [], cards: {}, shipped: [], k: {llm: 0, cache: 0, docker: 0, fb: 0},
+           first: null, vt: null, skew: 0, finished: false, run: {}, active: null, repairFrom: null, dirty: true};
+Object.keys(ST).forEach(id => S.agents[id] = {status: "idle", since: null, cand: "", n: 0, check: ""});
+const queue = []; let offset = 0;
+
+function agentFor(e) {
+  const st = e.stage;
+  if (e.event === "oracle_start" || (st === "S7" && e.event === "message")) return "runner";
+  if (st === "S7") return "judge";
+  if (st === "G5") return "novelty";
+  if (st === "G6") return "second";
+  if (st && st[0] === "G") return "inspector";
+  return {S0: "analyst", S3: "scout", S4: "spec", S5: "impl", S6: "tests", S10: "curator"}[st];
+}
+const cand = id => { if (!id) return null; if (!S.cands[id]) { S.cands[id] = {cells: {}, repairs: 0}; S.order.push(id); } return S.cands[id]; };
+const title = id => (S.cards[id] || {}).title || id;
+
+function log(e, who, text, cls = "") {
+  const li = document.createElement("li");
+  li.innerHTML = `<time>${esc(e.ts.slice(11))}</time><span class="who">${esc(who)}</span> <span class="${cls}">${esc(text)}</span>` +
+    (e.candidate ? ` <span class="c">${esc(e.candidate)}</span>` : "");
+  const ol = $("log"); ol.prepend(li);
+  while (ol.children.length > 150) ol.lastChild.remove();
+}
+
+let packets = 0;
+function send(a, b, bad = false) {
+  const path = $(`e-${a}-${b}`);
+  if (!path || reduced || packets > 14) return;
+  packets++;
+  path.classList.add("hot");
+  const ing = el("rect", {class: "ingot" + (bad ? " bad" : ""), width: 16, height: 8, rx: 2}, $("track"));
+  const L = path.getTotalLength(), t0 = performance.now(), dur = 950;
+  (function step(now) {
+    const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const p = path.getPointAtLength(e * L), p2 = path.getPointAtLength(Math.min(L, e * L + 1));
+    const ang = Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI;
+    ing.setAttribute("transform", `translate(${p.x - 8},${p.y - 4}) rotate(${ang} 8 4)`);
+    if (k < 1) requestAnimationFrame(step); else { ing.remove(); packets--; path.classList.remove("hot"); }
+  })(t0);
+}
+function flash(id, color) {
+  if (reduced) return;
+  const s = pos(id);
+  const c = el("circle", {class: "flash", cx: s.x, cy: s.y, r: 30, stroke: color}, $("track"));
+  setTimeout(() => c.remove(), 950);
+}
+
+function work(id, e, extra = {}) { Object.assign(S.agents[id], {status: "work", since: parseTs(e.ts), cand: e.candidate || "", ...extra}); S.active = id; }
+function finish(id, ok = true) { const a = S.agents[id]; a.status = ok ? "ok" : "bad"; a.since = null; a.n++; }
+
+function apply(e) {
+  const t = parseTs(e.ts); if (S.first === null) S.first = t;
+  const id = agentFor(e), d = e.details || {}, c = cand(e.candidate);
+  S.dirty = true;
+  switch (e.event) {
+    case "llm_start":
+      if (id === "spec") S.order.forEach(o => { const x = S.cands[o];  // a new spec means the previous build ended
+        if (o !== e.candidate && x.cells.spec && !["pass", "fail"].includes(x.cells.oracle)) {
+          x.cells.oracle = "fail"; log(e, "Test runner", `${o} did not reach oracle 1.0 within the repair limit`, "bad"); } });
+      // build.py logs a failed attempt only after its repair, so a judge/fix starting while the runner works means it failed.
+      if (c && ["judge", "impl", "tests"].includes(id) && S.agents.runner.status === "work" && S.agents.runner.cand === e.candidate) {
+        c.repairs++; c.cells.oracle = "warn"; finish("runner", false); flash("runner", "#E8B04A"); send("runner", id, true);
+        log(e, "Test runner", "some tests failed, sent back for repair", "warn");
+      }
+      if (S.repairFrom && (id === "impl" || id === "tests")) { send(S.repairFrom, id); S.repairFrom = null; }
+      work(id, e);
+      if (c && {spec: 1, impl: 1, tests: 1}[id]) c.cells[id] = "run";
+      break;
+    case "llm_call":
+      if (d.cache_hit) S.k.cache++; else S.k.llm++;
+      finish(id);
+      if (c && {spec: 1, impl: 1, tests: 1}[id]) c.cells[id] = "pass";
+      if (id === "spec") { send("spec", "impl"); send("spec", "tests"); }
+      if (id === "impl" || id === "tests") send(id, "runner");
+      if (id === "judge") S.repairFrom = "judge";
+      if (id === "scout") send("scout", "spec");
+      log(e, ST[id]?.name || "Agent", d.cache_hit ? "answer replayed from cache" : `answered in ${(d.latency_ms / 1000).toFixed(1)} s`);
+      break;
+    case "oracle_start":
+      S.k.docker++; work("runner", e); if (c) c.cells.oracle = "run";
+      break;
+    case "check_start":
+      if (["G1", "G2", "G4", "G3"].includes(e.stage)) S.k.docker++;
+      if (e.stage === "G5") send("inspector", "novelty");
+      if (e.stage === "G3") send("novelty", "inspector");
+      if (e.stage === "G6") send("inspector", "second");
+      work(id, e, {check: e.stage}); if (c) c.cells[e.stage] = "run";
+      break;
+    case "check": {
+      const ok = d.passed; finish(id, ok);
+      if (c) c.cells[e.stage] = ok ? "pass" : "fail";
+      if (!ok) { flash(id, "#E5574E"); say(`${e.candidate} failed the ${CHECKS[e.stage]} check and is out.`); }
+      if (ok && e.stage === "G6") { send("second", "curator"); flash("second", "#7CCFB5"); say(`${e.candidate} passed every check.`); }
+      log(e, ST[id].name, `${e.stage} ${CHECKS[e.stage]} ${ok ? "passed" : "failed"}`, ok ? "ok" : "bad");
+      break;
+    }
+    case "fallback":
+      S.k.fb++; log(e, "Router", `writer was rate-limited, switched to ${d.model}`, "warn");
+      break;
+    case "schema_invalid":
+      log(e, ST[id]?.name || "Agent", "reply did not match the required format, asked again", "warn");
+      break;
+    case "error":
+      log(e, ST[id]?.name || "Pipeline", e.msg || "error", "bad");
+      break;
+    case "message": {
+      const m = (e.msg || "").replace(/^S\d+ /, "");
+      if (id === "runner" && c) {
+        if (/oracle \.\.\. OK/.test(m)) {
+          c.cells.oracle = "pass"; finish("runner"); send("runner", "inspector"); flash("runner", "#7CCFB5");
+          log(e, "Test runner", "every new test passes and nothing old broke: built", "ok"); say(`${e.candidate} is built.`);
+        } else {
+          const why = (m.split("... ")[1] || "").trim();
+          if (S.agents.runner.status === "work") {  // not already inferred from the repair starting
+            c.repairs++; c.cells.oracle = "warn"; finish("runner", false); flash("runner", "#E8B04A");
+            send("runner", why === "feature_tests" ? "judge" : why === "test_rules" || why === "collection" ? "tests" : "impl", true);
+          }
+          log(e, "Test runner", `attempt ended: ${why.replace("_", " ")}`, "warn");
+        }
+      } else if (id) {
+        finish(id); log(e, ST[id].name, m);
+        if (id === "curator") { S.finished = true; send("curator", "vault"); }
+      } else if (m) log(e, "Pipeline", m);
+      break;
+    }
+  }
+}
+function say(text) { S.said = text; }
+
+// ---- rendering --------------------------------------------------------------------------------
+const lerp = (a, b, k) => Math.round(a + (b - a) * k);
+function heat(sec) {  // ember -> orange -> white-hot over ~90 s of thinking
+  const k = Math.min(1, sec / 90), [a, b, kk] = k < .5 ? [[168, 50, 31], [238, 122, 31], k * 2] : [[238, 122, 31], [255, 230, 166], (k - .5) * 2];
+  return `rgb(${lerp(a[0], b[0], kk)},${lerp(a[1], b[1], kk)},${lerp(a[2], b[2], kk)})`;
+}
+const now = () => speed ? S.vt : Date.now() / 1000 - S.skew;
+
+function renderTick() {
+  const t = now();
+  $("clock").textContent = S.first !== null && t ? fmt(Math.max(0, t - S.first)) : "00:00:00";
+  for (const [id, a] of Object.entries(S.agents)) {
+    const g = $(`s-${id}`); g.setAttribute("class", "stn " + (a.status === "idle" ? "" : a.status));
+    const secs = a.status === "work" && a.since ? Math.max(0, t - a.since) : 0;
+    g.querySelector(".core").style.fill = a.status === "work" ? heat(secs) : "";
+    $(`g-${id}`).textContent = id === "inspector" && a.status === "work" ? a.check : (a.n ? a.n : "");
+    $(`t-${id}`).textContent = a.status === "work" ? `${a.cand ? a.cand + ", " : ""}${Math.round(secs)} s` : (a.n ? `${a.n} done` : "");
+  }
+  const act = S.active && S.agents[S.active];
+  if (act && act.status === "work") {
+    const s = ST[S.active], secs = Math.round(Math.max(0, t - act.since));
+    const what = S.active === "inspector" ? `${s.verb} the ${CHECKS[act.check]} check` : s.verb;
+    $("now").innerHTML = `<b>${esc(s.name)}</b> ${esc(what)}${act.cand ? ` for <b>${esc(title(act.cand))}</b>` : ""} <span>${secs} s</span>`;
+  } else if (S.finished) $("now").innerHTML = `Run complete. <b>${S.shipped.length}</b> task${S.shipped.length === 1 ? "" : "s"} shipped to the dataset.`;
+  else if (S.said) $("now").textContent = S.said;
+}
+
+function renderSlow() {
+  if (!S.dirty) return; S.dirty = false;
+  const st = $("state");
+  st.className = "state " + (S.finished ? "done" : speed ? "replay" : "live");
+  $("stateText").textContent = S.finished ? "Run complete" : speed ? `Replay at ${speed}×` : "Live";
+  const m = S.run.models || {};
+  $("models").innerHTML = `Writer <b>${esc(m.gen || "not set")}</b>, second implementer <b>${esc(m.second || "not set")}</b>` +
+    (S.run.llm_mode === "replay" ? ", answers replayed from the cache" : "");
+  const vals = S.order.map(o => [o, S.cands[o]]);
+  const state = ([o, x]) => S.shipped.includes(o) ? "ship" : Object.values(x.cells).includes("fail") ? "fail" :
+    x.cells.G6 === "pass" ? "pass" : Object.values(x.cells).includes("run") ? "work" : x.cells.oracle === "pass" ? "built" : "";
+  const total = Math.max(vals.length, (S.run && Object.keys(S.cards).length) || 0);
+  const ids = Object.keys(S.cards).length ? Object.keys(S.cards) : S.order;
+  $("bar").innerHTML = ids.map(o => `<span class="${S.cands[o] ? state([o, S.cands[o]]) : ""}" title="${esc(o)}"></span>`).join("");
+  const passed = vals.filter(v => v[1].cells.G6 === "pass").length, built = vals.filter(v => v[1].cells.oracle === "pass").length;
+  $("yield").innerHTML = `<b>${S.shipped.length || passed}</b> of ${total || 0} ${S.shipped.length ? "shipped" : "passed every check"}, ${built} built`;
+  $("stats").innerHTML = `<b>${S.k.llm}</b> AI answers, <b>${S.k.cache}</b> from cache, <b>${S.k.docker}</b> Docker test runs` + (S.k.fb ? `, <b>${S.k.fb}</b> model switches` : "");
+  $("vaultN").textContent = S.shipped.length;
+
+  for (const gid of INSPECT) {
+    const x = S.cands[S.agents.inspector.cand]; const v = x && x.cells[gid];
+    $(`k-${gid}`).setAttribute("class", "tick " + ({pass: "ok", fail: "bad", run: "run"}[v] || ""));
+  }
+  $("lhead").innerHTML = `<tr><th>Task</th>${COLS.map(([k, l]) => `<th title="${esc(CHECKS[k] || l)}">${l}</th>`).join("")}</tr>`;
+  $("lbody").innerHTML = vals.length ? vals.map(([o, x]) => {
+    const card = S.cards[o] || {}, on = S.agents[S.active]?.cand === o && !S.finished, out = Object.values(x.cells).includes("fail");
+    const cell = k => {
+      if (k === "ship") return S.shipped.includes(o) ? `<span class="h ship">shipped</span>` : `<span class="h"></span>`;
+      const v = x.cells[k], sym = {pass: "✓", fail: "✕", run: "", warn: "↻"}[v] ?? "";
+      return `<span class="h ${v || ""}" ${v === "warn" ? `title="${x.repairs} repair round(s)"` : ""}>${sym}</span>`;
+    };
+    return `<tr class="${on ? "on" : out ? "out" : ""}"><td class="t">${esc(card.title || o)}<small>${esc(o)}${card.category ? ", " + esc(card.category) : ""}${x.repairs ? `, ${x.repairs} repair${x.repairs > 1 ? "s" : ""}` : ""}</small></td>` +
+      COLS.map(([k]) => `<td>${cell(k)}</td>`).join("") + "</tr>";
+  }).join("") : `<tr><td class="empty" colspan="${COLS.length + 1}">No candidates yet. The feature scout is proposing them.</td></tr>`;
+}
+
+async function poll() {
+  try {
+    const r = await (await fetch(`/events?offset=${offset}`, {cache: "no-store"})).json();
+    offset = r.offset; S.run = r.run || {};
+    if (JSON.stringify(r.shipped || []) !== JSON.stringify(S.shipped)) { S.shipped = r.shipped || []; S.dirty = true; }
+    (r.cards || []).forEach(c => { if (!S.cards[c.id]) { S.cards[c.id] = c; S.dirty = true; } });
+    if (r.now) S.skew = Date.now() / 1000 - parseTs(r.now);
+    queue.push(...r.events);
+    if (r.has_report) $("report").innerHTML = `The run is finished. <a href="/report">Open the proof report</a> for every check's evidence.`;
+  } catch (err) { /* the board server is restarting; the next poll retries */ }
+}
+function tick() {
+  if (speed) {
+    if (S.vt === null && queue.length) S.vt = parseTs(queue[0].ts);
+    if (S.vt !== null) S.vt += 0.1 * speed;
+    while (queue.length && parseTs(queue[0].ts) <= S.vt) apply(queue.shift());
+  } else while (queue.length) apply(queue.shift());
+  renderTick(); renderSlow();
+}
+buildTrack(); poll(); setInterval(poll, speed ? 3000 : 1000); setInterval(tick, 100);
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "behaviour_type": "rule_enforcement",
+  "category": "C2",
+  "difficulty": "L2",
+  "difficulty_explanation": "Validation logic in Command.invoke() or post-parsing hook. Tracks which group members were provided.",
+  "id": "cand-006",
+  "kind": "feature",
+  "new_public_names": [
+    "Option.at_least_one",
+    "at_least_one"
+  ],
+  "target_files": [
+    "src/click/core.py",
+    "src/click/decorators.py"
+  ],
+  "title": "At-least-one-of option groups",
+  "user_story": "As a CLI author, I want to require that at least one option from a group is provided so that users must choose a mode of operation.",
+  "why_realistic": "Common for backup tools (--full | --incremental | --differential), export formats, or authentication methods."
+}

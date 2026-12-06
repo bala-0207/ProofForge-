@@ -1,0 +1,6 @@
+{
+  "candidate": "cand-002",
+  "category": "C1",
+  "reason": "build failed: exception: BadRequestError('Error code: 400')",
+  "title": "JSONParamType for structured input"
+}

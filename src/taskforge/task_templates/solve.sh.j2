@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd /app
+git apply --whitespace=nowarn <<'TASKFORGE_PATCH_EOF'
+{{ patch }}
+TASKFORGE_PATCH_EOF

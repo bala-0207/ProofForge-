@@ -1,0 +1,6 @@
+{
+  "candidate": "cand-011",
+  "category": "C4",
+  "reason": "build failed: exception: BadRequestError('Error code: 400')",
+  "title": "Glob pattern file completion"
+}

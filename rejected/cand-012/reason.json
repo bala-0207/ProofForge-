@@ -1,0 +1,6 @@
+{
+  "candidate": "cand-012",
+  "category": "C4",
+  "reason": "build failed: exception: BadRequestError('Error code: 400')",
+  "title": "Completion item categories and descriptions"
+}

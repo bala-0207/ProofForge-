@@ -1,0 +1,18 @@
+{
+  "details": {
+    "behaviour_types": [],
+    "categories": [],
+    "k": 5,
+    "pairs": {},
+    "selected": 0,
+    "thresholds": {
+      "max_file_jaccard": 0.5,
+      "max_test_overlap": 0.3,
+      "max_text_cosine": 0.45,
+      "min_behaviour_types": 4
+    }
+  },
+  "evidence_path": "evidence/variation.json",
+  "id": "G9",
+  "passed": false
+}

@@ -1,0 +1,346 @@
+{
+  "all_checks": [
+    "G0",
+    "G1",
+    "G2",
+    "G3",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "G8",
+    "G9"
+  ],
+  "baseline": {
+    "durations": [
+      14.1,
+      9.4,
+      9.6
+    ],
+    "image": "taskforge/click:cf19179e8e2f-0f012c89",
+    "p2p_count": 2434,
+    "passed": true
+  },
+  "candidates": [
+    {
+      "built": false,
+      "category": "C1",
+      "gauntlet": null,
+      "id": "cand-001",
+      "title": "RegexParamType for pattern validation"
+    },
+    {
+      "built": false,
+      "category": "C1",
+      "gauntlet": null,
+      "id": "cand-002",
+      "title": "JSONParamType for structured input"
+    },
+    {
+      "built": false,
+      "category": "C1",
+      "gauntlet": null,
+      "id": "cand-003",
+      "title": "URLParamType with scheme validation"
+    },
+    {
+      "built": false,
+      "category": "C2",
+      "gauntlet": null,
+      "id": "cand-004",
+      "title": "Mutually exclusive option groups"
+    },
+    {
+      "built": false,
+      "category": "C2",
+      "gauntlet": null,
+      "id": "cand-005",
+      "title": "Required-together option groups"
+    },
+    {
+      "built": false,
+      "category": "C2",
+      "gauntlet": null,
+      "id": "cand-006",
+      "title": "At-least-one-of option groups"
+    },
+    {
+      "built": false,
+      "category": "C3",
+      "gauntlet": null,
+      "id": "cand-007",
+      "title": "Custom help section ordering"
+    },
+    {
+      "built": false,
+      "category": "C3",
+      "gauntlet": null,
+      "id": "cand-008",
+      "title": "Markdown rendering in help text"
+    },
+    {
+      "built": false,
+      "category": "C3",
+      "gauntlet": null,
+      "id": "cand-009",
+      "title": "Compact and verbose help modes"
+    },
+    {
+      "built": false,
+      "category": "C4",
+      "gauntlet": null,
+      "id": "cand-010",
+      "title": "Dynamic completion from external command"
+    },
+    {
+      "built": false,
+      "category": "C4",
+      "gauntlet": null,
+      "id": "cand-011",
+      "title": "Glob pattern file completion"
+    },
+    {
+      "built": false,
+      "category": "C4",
+      "gauntlet": null,
+      "id": "cand-012",
+      "title": "Completion item categories and descriptions"
+    },
+    {
+      "built": false,
+      "category": "C5",
+      "gauntlet": null,
+      "id": "cand-013",
+      "title": "Pre-invocation context hooks"
+    },
+    {
+      "built": false,
+      "category": "C5",
+      "gauntlet": null,
+      "id": "cand-014",
+      "title": "Post-invocation context hooks"
+    },
+    {
+      "built": false,
+      "category": "C5",
+      "gauntlet": null,
+      "id": "cand-015",
+      "title": "Command alias registration"
+    }
+  ],
+  "check_names": {
+    "G0": "Baseline integrity",
+    "G1": "Harbor nop = 0.0",
+    "G2": "Harbor oracle = 1.0",
+    "G3": "Mutation kill rate",
+    "G4": "Flakiness",
+    "G5": "Upstream novelty",
+    "G6": "Second implementer",
+    "G7": "Spec lint",
+    "G8": "Scope & safety",
+    "G9": "Variation"
+  },
+  "metrics": {
+    "api_calls": 5,
+    "built": 0,
+    "by_model": {
+      "nvidia/nemotron-3-ultra-550b-a55b:free": 5
+    },
+    "by_stage": {
+      "S3": 1,
+      "S4": 1,
+      "S6": 3
+    },
+    "cache_hits": 0,
+    "candidates": 15,
+    "check_pass_rate": {},
+    "gauntlet_passed": 0,
+    "llm_requests": 5,
+    "repairs": 0,
+    "selected": 0
+  },
+  "rejected": [
+    {
+      "category": "C1",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-001",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "RegexParamType for pattern validation"
+    },
+    {
+      "category": "C1",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-002",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "JSONParamType for structured input"
+    },
+    {
+      "category": "C1",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-003",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "URLParamType with scheme validation"
+    },
+    {
+      "category": "C2",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-004",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Mutually exclusive option groups"
+    },
+    {
+      "category": "C2",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-005",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Required-together option groups"
+    },
+    {
+      "category": "C2",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-006",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "At-least-one-of option groups"
+    },
+    {
+      "category": "C3",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-007",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Custom help section ordering"
+    },
+    {
+      "category": "C3",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-008",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Markdown rendering in help text"
+    },
+    {
+      "category": "C3",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-009",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Compact and verbose help modes"
+    },
+    {
+      "category": "C4",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-010",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Dynamic completion from external command"
+    },
+    {
+      "category": "C4",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-011",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Glob pattern file completion"
+    },
+    {
+      "category": "C4",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-012",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Completion item categories and descriptions"
+    },
+    {
+      "category": "C5",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-013",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Pre-invocation context hooks"
+    },
+    {
+      "category": "C5",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-014",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Post-invocation context hooks"
+    },
+    {
+      "category": "C5",
+      "failed_check": null,
+      "history": [],
+      "id": "cand-015",
+      "kind": "feature",
+      "reason": "build failed: exception: BadRequestError('Error code: 400')",
+      "reason_group": "build",
+      "title": "Command alias registration"
+    }
+  ],
+  "run": {
+    "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+    "base_tag": "8.5.1",
+    "last_command": "2026-12-04T19:31:54",
+    "llm_mode": "live",
+    "models": {
+      "gen": "gemini-3.5-flash",
+      "second": "nvidia/nemotron-3-ultra-550b-a55b:free"
+    },
+    "run_dir": "/mnt/c/SATHYA/CHAINIAM3003/mcp-servers/CHAINAIM-DEV/COGNIFORCE/runs/live",
+    "started": "2026-12-04T19:21:45",
+    "upstream_head": "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+  },
+  "tasks": [],
+  "variation": {
+    "details": {
+      "behaviour_types": [],
+      "categories": [],
+      "k": 5,
+      "pairs": {},
+      "selected": 0,
+      "thresholds": {
+        "max_file_jaccard": 0.5,
+        "max_test_overlap": 0.3,
+        "max_text_cosine": 0.45,
+        "min_behaviour_types": 4
+      }
+    },
+    "evidence_path": "evidence/variation.json",
+    "id": "G9",
+    "passed": false
+  }
+}

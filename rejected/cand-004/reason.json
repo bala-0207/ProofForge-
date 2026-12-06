@@ -1,0 +1,6 @@
+{
+  "candidate": "cand-004",
+  "category": "C2",
+  "reason": "build failed: exception: BadRequestError('Error code: 400')",
+  "title": "Mutually exclusive option groups"
+}
