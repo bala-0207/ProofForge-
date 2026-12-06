@@ -1,118 +1,125 @@
-# TaskForge: automated Harbor feature-task factory for pallets/click
+# ProofForge
 
-TaskForge takes click at a pinned release commit and turns it into validated Harbor 0.25.x feature-development tasks. Each candidate task has to pass a 10-check Gauntlet before it can ship: Harbor nop and oracle, mutation, flakiness, upstream novelty, a second implementer, spec lint, scope and variation.
+**ProofForge turns a real open-source repository into verified coding tasks for testing AI models.**
+It reads [pallets/click](https://github.com/pallets/click), invents new features, and packages each one as a Harbor 0.25 task. A task ships only after it passes 10 automated checks.
 
-- Base: click **8.5.1** at `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`
-- Team: COGNIFORCE
-- Design: [ARCHITECTURE.md](ARCHITECTURE.md) · Write-up: [TECHNICAL.md](TECHNICAL.md)
+The Python package and command are named `taskforge` (the project's code name).
+
+| | |
+|---|---|
+| Team | COGNIFORCE |
+| Team leader | G. Balamurughan |
+| Hackathon | Innodata Hackathon, Track 1 |
+| Source repo | click **8.5.1**, commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
+| Demo video | [`cogniforce-1.mp4`](cogniforce-1.mp4) |
+| Idea deck | [`deck/ProofForge_Idea_Submission.pdf`](deck/ProofForge_Idea_Submission.pdf) |
+| Technical write-up | [TECHNICAL.md](TECHNICAL.md) |
+| Full design | [ARCHITECTURE.md](ARCHITECTURE.md) |
+
+## Current status
+
+- The pipeline, all 10 checks, the live agent board and the test suite are built.
+- `make e2e` runs the whole pipeline end to end on one scripted feature and passes every check (Harbor nop = 0.0, oracle = 1.0).
+- The run that generates the final 5-task dataset is not finished yet. `dataset/` is empty for now. `evidence/` and `rejected/` hold an earlier run in which every build failed with an API error (HTTP 400).
+
+## How it works
+
+1. **Baseline.** Prove click's own 2,434 tests all pass at the pinned commit.
+2. **Ideas.** An AI feature scout proposes features click does not have.
+3. **Spec.** An AI spec writer turns each idea into a numbered, testable spec (`instruction.md`).
+4. **Code and tests, kept apart.** One AI writes the reference solution. Another writes the hidden tests from the spec alone, without seeing the code.
+5. **Repair.** Tests run in Docker. If they fail, an adjudicator decides whether the code or the test is wrong, and that part is repaired.
+6. **Gauntlet.** The candidate must pass all 10 checks below.
+7. **Select.** The 5 most varied survivors become the dataset.
+
+| Check | What it proves |
+|---|---|
+| G0 Baseline | click's existing tests pass before and after the change |
+| G1 Harbor nop | an empty answer scores 0.0 |
+| G2 Harbor oracle | the reference answer scores 1.0 |
+| G3 Mutation | the hidden tests catch broken versions of the solution |
+| G4 Flakiness | the tests give the same result on repeated runs |
+| G5 Novelty | the newest click does not already have the feature |
+| G6 Second implementer | an AI from a different model family can also solve it from the spec |
+| G7 Spec lint | the spec is clear and complete |
+| G8 Scope and safety | the solution only touches what the task needs |
+| G9 Variation | the final tasks differ from each other |
 
 ## Requirements
-- Linux or WSL2
-- Docker running
+
+- Linux, or WSL2 on Windows
+- Docker, running
 - git
-- Python 3.12
-- `harbor` 0.25.x on PATH
+- Python 3.12 or newer
+- `harbor` 0.25.x on your PATH (`pip install "harbor==0.25.*"`)
 
-## Quick start (replay: no API keys needed)
-    pip install -e ".[dev]"
-    make demo
+## Setup (one command)
 
-`make demo` re-generates every candidate from the committed LLM cache in `cache/llm/`. A cache miss is a hard error, never a silent live call. It then re-runs every Docker check and every Harbor check for real.
+```bash
+pip install -e ".[dev]"
+```
 
-## Check that everything works (no API credits)
-    make test     # unit tests, ~5 s, no Docker
-    make e2e      # whole pipeline, real git + Docker + Harbor, scripted model, ~10–20 min
+## Run it
 
-`make e2e` runs `run-all` on one scripted feature. It checks every stage: mine → build → G0–G8 → select/G9 → report → official `harbor run` nop=0 / oracle=1. Then it runs the pipeline again in replay mode with no model at all, to prove the cache reproduces the task. Output goes to `runs/e2e/`, never to `dataset/`. It ends with `E2E OK: ...`.
-
-## Fresh generation
-    cp .env.example .env        # add keys, set CLICK_REPO_PATH
-    make doctor
-    make live
-
-**Free-tier shakedown (OpenRouter).** `:free` models allow 50 requests a day, so a shakedown run should use one or two candidates and a throwaway cache:
-
-    taskforge --run-dir runs/shake --cache-dir runs/shake/cache mine --count 2
-    taskforge --run-dir runs/shake --cache-dir runs/shake/cache build --all
-
-When the provider is out of quota, the command exits with code 75. Run the same command again later to resume: finished stages are skipped.
-
-## Watch the agents work: the live agent board
-TaskForge is a team of AI agents plus automated inspectors. The board shows each one working in real time, in your browser:
-
-    make board                      # then open http://localhost:8765/
-
-| Part of the screen | What it shows |
-|---|---|
-| Top bar | LIVE / REPLAY / RUN COMPLETE, the run clock, and which model writes and which one checks |
-| Counters | candidates, built (oracle 1.0), passed all checks, shipped, AI answers, answers from cache, Docker test runs |
-| Agent cards | 11 agents. **Blue, pulsing**: working now, with what it is doing, for which candidate and for how long. **Green**: last job done. **Red**: it flagged a failure. |
-| "What's happening" feed | every answer, test run, repair, check result and model switch, newest first |
-| Candidate grid | one row per candidate. Spec → Code → Tests → Oracle → the checks in the order they run → Shipped. **↻** means the task is being repaired. |
-
-The board only reads the run's log; it never starts or changes a run. Start a run in a second terminal (`make live` or `make quick`), and the board picks it up within a second. To watch a different run: `make board RUN_DIR=runs/quick`.
-
-**Replay a finished run fast** (for demos): open `http://localhost:8765/?speed=30`. The whole run plays back 30× faster, so a 1-hour run takes about 2 minutes.
-
-| Agent | Job | Its prompt |
+| Command | What it does | Needs API keys? |
 |---|---|---|
-| Repo Analyst | proves click's 2,434 tests pass at the pinned commit | none: runs Docker |
-| Feature Scout | proposes features click does not have | `prompts/miner.md` |
-| Spec Writer | writes `instruction.md` with numbered requirements | `prompts/spec.md` |
-| Implementer | writes the reference solution as search/replace edits | `prompts/implement.md` |
-| Test Author | writes hidden tests from the spec only, never the code | `prompts/testgen.md` |
-| Test Runner | runs all tests in Docker; failures go back for repair | none |
-| Adjudicator | decides whether the code or the test is wrong | `prompts/adjudicate.md` |
-| Gauntlet Inspector | Harbor nop/oracle, mutants, flakiness, spec lint, scope | none |
-| Novelty Judge | checks click's latest code does not already have it | `prompts/novelty.md` |
-| Second Implementer | a different AI family solves the task from the spec alone | `prompts/implement.md`, `prompts/second_impl_adjudicate.md` |
-| Curator | keeps the 5 most different tasks that passed everything | none |
+| `make test` | unit tests, about 5 seconds, no Docker | No |
+| `make e2e` | the full pipeline with a scripted model: git, Docker and Harbor all real, 10 to 20 minutes | No |
+| `make demo` | replays a run from the saved AI answers in `cache/llm/` | No |
+| `make live` | a fresh run with real AI models | Yes |
+| `make quick` | a smaller live run: 4 candidates, keeps the best 2, about 20 minutes | Yes |
+| `make board` | opens the live agent board at <http://localhost:8765/> | No |
 
-## A 20-minute demo run
-    make quick                      # 4 candidates, keeps the best 2, about 20 minutes
-    make board RUN_DIR=runs/quick   # in a second terminal
+`make demo` needs the saved answers from a finished run. A missing answer stops the run with an error; it never calls an AI model silently.
 
-Its outputs go to `runs/quick/out/`, so the real `dataset/` is never touched.
+### Fresh run with your own keys
 
-## Prompts: how to change what the agents do
-Each AI agent's instructions are one Markdown file in `prompts/`. Words in `{braces}` are filled in by the pipeline (the source code, the spec, the JSON schema) and must stay. Every prompt ends by asking for JSON matching `{schema}`, and the reply is validated.
+```bash
+cp .env.example .env      # paste your keys into .env; never commit it
+make doctor               # checks Docker, Harbor and each model
+make live
+```
 
-To change an agent's behaviour, edit its file and rerun the same command. Each stage remembers a hash of its prompt, so only the stages whose prompt changed run again; everything else is reused. Run `make test` afterwards.
+The default models are free tier: Google AI Studio `gemini-3.5-flash` writes everything. OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` is the second implementer and the backup writer. If a provider runs out of quota, the run stops with exit code 75. Run the same command again later and it resumes where it stopped.
 
-## Choosing models
-Set these in `.env` (copy `.env.example`):
+### Watch the agents
 
-| Role | Variables | Default here |
-|---|---|---|
-| Writer (every agent above) | `GEN_BASE_URL`, `GEN_API_KEY`, `GEN_MODEL` | Google AI Studio `gemini-3.5-flash` (free tier) |
-| Second implementer, a different model family | `SECOND_*` | OpenRouter `nvidia/nemotron-3-ultra-550b-a55b:free` |
-| Backup writer, used only when the writer is rate-limited | `FALLBACK_*` | OpenRouter Nemotron |
+Start a run in one terminal and `make board` in another. The board shows all 11 agents working, a feed of every event, and one row per candidate task. It only reads the run's log and never changes the run. Add `?speed=30` to the address to replay a finished run 30 times faster.
 
-For one run only: `taskforge --model-gen <model> --model-second <model> --model-fallback <model> run-all`. Check the setup with `taskforge doctor`; it sends one tiny request to each model.
+### Run inside the standard container
 
-## Run in the standardized container
-    docker build -f Dockerfile.pipeline -t taskforge .
-    docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:$PWD" -w "$PWD" taskforge make demo
+```bash
+docker build -f Dockerfile.pipeline -t taskforge .
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:$PWD" -w "$PWD" taskforge make demo
+```
 
-## Outputs
-- `dataset/`: the 5 Harbor task packages (`base_commit` is in each `task.toml`) plus `MANIFEST.json`
-- `evidence/`: per-task logs and check results, `report.html`, `summary.json`, `summary.md`
-- `rejected/`: rejected candidates and why
+## Check a task yourself
 
-## Verify a task yourself
-    harbor run -p dataset/<task> -a nop    -k 1 -o out/nop    --no-delete -y   # expect 0.0
-    harbor run -p dataset/<task> -a oracle -k 1 -o out/oracle --no-delete -y   # expect 1.0
+```bash
+harbor run -p dataset/<task> -a nop    -k 1 -o out/nop    --no-delete -y   # expect 0.0
+harbor run -p dataset/<task> -a oracle -k 1 -o out/oracle --no-delete -y   # expect 1.0
+```
 
-## Pipeline commands
-    taskforge doctor | baseline | profile | upstream | mine | build | gauntlet | select | harbor-check | report | run-all
+## What's in this repository
 
-Exit codes:
-
-| Code | Meaning |
+| Path | Contents |
 |---|---|
-| 0 | ok |
-| 1 | error |
-| 2 | usage or config error |
-| 3 | baseline not green |
-| 4 | fewer than k tasks survived |
-| 75 | rate limited (rerun to resume) |
+| `src/taskforge/` | the pipeline, the checks and the live board |
+| `prompts/` | one Markdown prompt per AI agent |
+| `configs/` | the source repo, pinned commit and thresholds |
+| `catalog/` | the feature categories the scout draws from |
+| `cache/llm/` | saved AI answers, used for replay |
+| `dataset/` | the final Harbor tasks, plus `MANIFEST.json` |
+| `evidence/` | check results, `report.html`, `summary.md` |
+| `rejected/` | every rejected candidate and the reason |
+| `tests/` | unit tests and the end-to-end test |
+| `deck/` | the idea-submission deck (PDF and PPTX) |
+| [MANUAL_FIXES.md](MANUAL_FIXES.md) | every human edit to generated output (target: none) |
+
+## Models and tools used
+
+- **AI models:** Gemini 3.5 Flash (Google AI Studio, free tier) and NVIDIA Nemotron 3 Ultra (OpenRouter, free tier)
+- **Tools:** Python, Docker, Harbor 0.25, pytest, git
+- **Coding assistant:** Claude (Anthropic), used through Claude Code to write the pipeline source; never used inside the pipeline
+
+Each model's role, and every tool, is listed in [TECHNICAL.md](TECHNICAL.md#5-models-and-tools-declaration).
